@@ -1,35 +1,130 @@
 {% extends "base.html" %}
 
-{% block title %}Acceso a Gestión IA{% endblock %}
+{% block title %}Gestión de permisos IA{% endblock %}
+
+{% block extra_styles %}
+<style>
+    .ops-access { max-width: 1080px; }
+    .ops-access-card {
+        overflow: hidden;
+        border: 1px solid #e6eaf0;
+        border-radius: 1.25rem;
+        background: #fff;
+        box-shadow: 0 1rem 2.5rem rgba(20, 35, 57, .1);
+    }
+    .ops-access-intro {
+        min-height: 100%;
+        padding: clamp(1.75rem, 5vw, 3.25rem);
+        color: #fff;
+        background: linear-gradient(145deg, #121b2c 0%, #243858 65%, #315c70 100%);
+    }
+    .ops-access-mark {
+        display: grid;
+        width: 3.25rem;
+        height: 3.25rem;
+        place-items: center;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(128, 230, 209, .35);
+        border-radius: 1rem;
+        color: #80e6d1;
+        background: rgba(128, 230, 209, .1);
+        font-size: 1.35rem;
+    }
+    .ops-access-eyebrow { color: #80e6d1; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .ops-access-intro h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 750; letter-spacing: -.04em; }
+    .ops-access-copy { color: rgba(255,255,255,.72); line-height: 1.7; }
+    .ops-access-list { display: grid; gap: .85rem; margin-top: 2rem; padding: 0; list-style: none; }
+    .ops-access-list li { display: flex; align-items: center; gap: .7rem; color: rgba(255,255,255,.88); font-size: .9rem; }
+    .ops-access-list i { width: 1rem; color: #80e6d1; }
+    .ops-access-form { padding: clamp(1.5rem, 4vw, 3rem); }
+    .ops-access-form h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: -.02em; }
+    .ops-access-muted { color: #687386; font-size: .92rem; }
+    .ops-access .ops-status {
+        display: inline-flex;
+        align-items: center;
+        gap: .4rem;
+        border-radius: 999px;
+        padding: .4rem .7rem;
+        font-size: .75rem;
+        font-weight: 700;
+    }
+    .ops-access .ops-status-on { color: #127348; background: #e4f6ed; }
+    .ops-access .ops-status-partial { color: #875b0b; background: #fff3d4; }
+    .ops-setup-step { display: flex; gap: .8rem; padding: .9rem 0; border-top: 1px solid #e9edf2; }
+    .ops-setup-number {
+        display: grid;
+        flex: 0 0 1.7rem;
+        width: 1.7rem;
+        height: 1.7rem;
+        place-items: center;
+        border-radius: 50%;
+        color: #176f85;
+        background: #e5f6f5;
+        font-size: .78rem;
+        font-weight: 700;
+    }
+    .ops-access-form code { color: #176f85; }
+    .dark-mode .ops-access-card { border-color: #394454; background: #202733; color: #f1f4f8; }
+    .dark-mode .ops-access-muted { color: #aeb8c7; }
+    .dark-mode .ops-setup-step { border-color: #394454; }
+    .dark-mode .ops-access-form code { color: #80e6d1; }
+    .dark-mode .ops-access .ops-status-on { color: #8de0b4; background: #254537; }
+    .dark-mode .ops-access .ops-status-partial { color: #f0cc75; background: #4a3e21; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="container mt-5 pt-5">
-    <div class="row justify-content-center">
-        <div class="col-12 col-md-7 col-lg-5">
-            <div class="card shadow-sm">
-                <div class="card-body p-4">
-                    <h1 class="h3 mb-3">Gestión de permisos IA</h1>
-                    {% if setup_required %}
-                    <div class="alert alert-danger mb-0">
-                        El panel no está configurado. Define las variables de entorno
-                        <code>ADMIN_TOKEN</code> y <code>SECRET_KEY</code> para habilitarlo.
-                    </div>
-                    {% else %}
-                    <p class="text-muted">Introduce el token de administración para continuar.</p>
-                    {% if login_error %}
-                    <div class="alert alert-danger" role="alert">{{ login_error }}</div>
-                    {% endif %}
-                    <form method="post">
-                        <input type="hidden" name="action" value="admin_login">
-                        <label for="admin-token" class="form-label">Token de administración</label>
-                        <input id="admin-token" name="admin_token" type="password" class="form-control mb-3"
-                               autocomplete="current-password" required autofocus>
-                        <button type="submit" class="btn btn-primary w-100">Entrar</button>
-                    </form>
-                    {% endif %}
-                </div>
+<main class="container mt-5 pt-5 pb-5 ops-access">
+    <div class="ops-access-card row g-0">
+        <section class="col-12 col-md-5 ops-access-intro">
+            <div class="ops-access-mark"><i class="fa-solid fa-shield-alt"></i></div>
+            <div class="ops-access-eyebrow mb-2">Panel privado</div>
+            <h1 class="mb-3">Gestión de permisos IA</h1>
+            <p class="ops-access-copy mb-0">Administra desde un solo lugar qué análisis puede generar cada jugador, con permisos independientes para perfiles y partidas.</p>
+            <ul class="ops-access-list">
+                <li><i class="fa-solid fa-user-check"></i>Permisos individuales por jugador</li>
+                <li><i class="fa-solid fa-gamepad"></i>Control separado para partidas</li>
+                <li><i class="fa-solid fa-magnifying-glass"></i>Búsqueda rápida por Riot ID</li>
+            </ul>
+        </section>
+
+        <section class="col-12 col-md-7 ops-access-form">
+            {% if setup_required %}
+            <span class="ops-status ops-status-partial mb-3"><i class="fa-solid fa-triangle-exclamation"></i>Configuración pendiente</span>
+            <h2 class="mb-2">Activa el panel</h2>
+            <p class="ops-access-muted mb-4">Faltan variables de entorno necesarias para proteger la sesión de administración.</p>
+            <div class="ops-setup-step">
+                <span class="ops-setup-number">1</span>
+                <div><strong>ADMIN_TOKEN</strong><div class="ops-access-muted">Token privado para iniciar sesión en este panel.</div></div>
             </div>
-        </div>
+            <div class="ops-setup-step">
+                <span class="ops-setup-number">2</span>
+                <div><strong>SECRET_KEY</strong><div class="ops-access-muted">Clave segura que firma las sesiones web.</div></div>
+            </div>
+            <div class="alert alert-warning mt-3 mb-0">
+                Define ambas variables en la configuración del servicio y reinícialo. Usa valores distintos y no los compartas ni los guardes en el repositorio.
+            </div>
+            {% else %}
+            <span class="ops-status ops-status-on mb-3"><i class="fa-solid fa-lock"></i>Acceso protegido</span>
+            <h2 class="mb-2">Iniciar sesión</h2>
+            <p class="ops-access-muted mb-4">Introduce el token de administración para continuar.</p>
+            {% if login_error %}
+            <div class="alert alert-danger d-flex align-items-center gap-2" role="alert">
+                <i class="fa-solid fa-circle-exclamation"></i><span>{{ login_error }}</span>
+            </div>
+            {% endif %}
+            <form method="post">
+                <input type="hidden" name="action" value="admin_login">
+                <label for="admin-token" class="form-label">Token de administración</label>
+                <input id="admin-token" name="admin_token" type="password" class="form-control form-control-lg mb-3"
+                       autocomplete="current-password" required autofocus>
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    Entrar al panel<i class="fa-solid fa-arrow-right ms-2"></i>
+                </button>
+                <div class="ops-access-muted small mt-3"><i class="fa-solid fa-clock me-1"></i>La sesión se cerrará automáticamente tras 8 horas.</div>
+            </form>
+            {% endif %}
+        </section>
     </div>
-</div>
+</main>
 {% endblock %}

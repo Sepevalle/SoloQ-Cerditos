@@ -1,162 +1,372 @@
 {% extends "base.html" %}
 
-{% block title %}Config Operativa{% endblock %}
+{% block title %}Gestión de permisos IA{% endblock %}
 
 {% block nav_items %}{% endblock %}
 
 {% block extra_styles %}
 <style>
-    .ops-card { border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 0.75rem; background: #fff; }
-    .tiny-note { font-size: 0.85rem; color: #6c757d; }
-    .code-path { font-size: 0.78rem; }
-    .permission-table { min-width: 900px; }
+    .ops-dashboard { max-width: 1440px; }
+    .ops-hero {
+        position: relative;
+        overflow: hidden;
+        border: 0;
+        border-radius: 1.25rem;
+        padding: clamp(1.5rem, 4vw, 2.5rem);
+        color: #fff;
+        background: linear-gradient(125deg, #121b2c 0%, #243858 62%, #315c70 100%);
+        box-shadow: 0 1rem 2.5rem rgba(20, 35, 57, 0.2);
+    }
+    .ops-hero::after {
+        content: "";
+        position: absolute;
+        width: 18rem;
+        height: 18rem;
+        right: -5rem;
+        top: -8rem;
+        border-radius: 50%;
+        background: rgba(91, 220, 197, 0.12);
+        pointer-events: none;
+    }
+    .ops-hero-content { position: relative; z-index: 1; }
+    .ops-eyebrow { color: #80e6d1; font-size: .75rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .ops-hero h1 { font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: 750; letter-spacing: -.04em; }
+    .ops-hero-copy { max-width: 650px; color: rgba(255,255,255,.72); }
+    .ops-logout { color: #fff; border-color: rgba(255,255,255,.45); }
+    .ops-logout:hover { color: #172033; background: #fff; }
+    .ops-dashboard .ops-card {
+        border: 1px solid #e6eaf0;
+        border-radius: 1rem;
+        background: #fff;
+        box-shadow: 0 .4rem 1.5rem rgba(25, 39, 61, .055);
+    }
+    .ops-stat { height: 100%; padding: 1.1rem 1.25rem; }
+    .ops-stat-icon {
+        display: grid;
+        width: 2.65rem;
+        height: 2.65rem;
+        place-items: center;
+        border-radius: .85rem;
+        color: #176f85;
+        background: #e5f6f5;
+    }
+    .ops-stat-value { margin-top: .8rem; font-size: 1.8rem; font-weight: 750; line-height: 1; }
+    .ops-stat-label { margin-top: .4rem; color: #687386; font-size: .86rem; }
+    .ops-section-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; }
+    .ops-muted { color: #687386; font-size: .9rem; }
+    .ops-filter { min-width: min(100%, 220px); }
+    .ops-player-card {
+        height: 100%;
+        padding: 1rem;
+        border: 1px solid #e6eaf0;
+        border-radius: 1rem;
+        background: #fff;
+        transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .ops-player-card:hover { transform: translateY(-2px); border-color: #b7d8dc; box-shadow: 0 .6rem 1.5rem rgba(25, 39, 61, .08); }
+    .ops-player-avatar {
+        display: grid;
+        flex: 0 0 2.8rem;
+        width: 2.8rem;
+        height: 2.8rem;
+        place-items: center;
+        border-radius: .9rem;
+        color: #176f85;
+        background: #e5f6f5;
+        font-size: 1.1rem;
+    }
+    .ops-player-meta { min-width: 0; }
+    .ops-player-name { overflow-wrap: anywhere; font-weight: 700; }
+    .ops-riot-id { color: #687386; font-size: .82rem; }
+    .ops-riot-id code { color: inherit; }
+    .ops-status {
+        display: inline-flex;
+        align-items: center;
+        gap: .35rem;
+        white-space: nowrap;
+        border-radius: 999px;
+        padding: .35rem .65rem;
+        font-size: .72rem;
+        font-weight: 700;
+    }
+    .ops-status-on { color: #127348; background: #e4f6ed; }
+    .ops-status-partial { color: #875b0b; background: #fff3d4; }
+    .ops-status-off { color: #687386; background: #eef1f5; }
+    .ops-scope-card { height: 100%; padding: .9rem; border: 1px solid #e8edf2; border-radius: .85rem; background: #f8fafc; }
+    .ops-scope-title { font-size: .91rem; font-weight: 700; }
+    .ops-scope-icon { color: #287c8f; }
+    .ops-dashboard .form-label { margin-bottom: .35rem; color: #596579; font-size: .78rem; font-weight: 650; }
+    .ops-path { margin-top: .65rem; }
+    .ops-path summary { color: #687386; cursor: pointer; font-size: .75rem; }
+    .ops-path code { display: block; margin-top: .35rem; color: #687386; font-size: .72rem; overflow-wrap: anywhere; }
+    .ops-save { width: 100%; margin-top: .8rem; font-weight: 650; }
+    .ops-tools summary { padding: 1rem 1.25rem; cursor: pointer; font-weight: 700; list-style: none; }
+    .ops-tools summary::-webkit-details-marker { display: none; }
+    .ops-tools summary::after { content: "+"; float: right; color: #687386; font-size: 1.2rem; line-height: 1; }
+    .ops-tools[open] summary::after { content: "−"; }
+    .ops-tools-body { padding: 0 1.25rem 1.25rem; }
+    .ops-no-results { padding: 2.5rem 1rem; border: 1px dashed #cbd4df; border-radius: 1rem; color: #687386; text-align: center; }
+    .dark-mode .ops-dashboard .ops-card,
+    .dark-mode .ops-player-card { border-color: #394454; background: #202733; color: #f1f4f8; }
+    .dark-mode .ops-scope-card { border-color: #394454; background: #28313e; }
+    .dark-mode .ops-dashboard .ops-muted,
+    .dark-mode .ops-dashboard .ops-stat-label,
+    .dark-mode .ops-riot-id,
+    .dark-mode .ops-path summary,
+    .dark-mode .ops-path code { color: #aeb8c7; }
+    .dark-mode .ops-dashboard .form-label { color: #d3dae4; }
+    .dark-mode .ops-status-off { color: #d3dae4; background: #394454; }
+    .dark-mode .ops-stat-value .text-secondary { color: #aeb8c7 !important; }
+    @media (max-width: 575.98px) {
+        .ops-hero { border-radius: .9rem; }
+        .ops-player-card { padding: .8rem; }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container mt-5 pt-5">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h1 class="mb-0">Gestión de permisos IA</h1>
-            <div class="tiny-note">Habilita o deshabilita el análisis de jugador y de partida por separado.</div>
+{% set total_players = players|length %}
+{% set enabled_player = players|selectattr('perm_jugador', 'equalto', 'SI')|list|length %}
+{% set enabled_match = players|selectattr('perm_partida', 'equalto', 'SI')|list|length %}
+<main class="container mt-5 pt-5 pb-5 ops-dashboard">
+    <header class="ops-hero mb-4">
+        <div class="ops-hero-content d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4">
+            <div>
+                <div class="ops-eyebrow mb-2"><i class="fa-solid fa-shield-alt me-2"></i>Panel de administración</div>
+                <h1 class="mb-2">Permisos de inteligencia artificial</h1>
+                <p class="ops-hero-copy mb-0">Controla qué análisis puede generar cada jugador. Los permisos de perfil y de partida se gestionan de forma independiente.</p>
+            </div>
+            <form method="post" class="flex-shrink-0">
+                <input type="hidden" name="action" value="admin_logout">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="btn btn-outline-light ops-logout">
+                    <i class="fa-solid fa-sign-out-alt me-2"></i>Cerrar sesión
+                </button>
+            </form>
         </div>
-        <form method="post">
-            <input type="hidden" name="action" value="admin_logout">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
-        </form>
-    </div>
+    </header>
 
     {% if status_message %}
-    <div class="alert alert-{{ status_kind }} mb-3">{{ status_message }}</div>
+    <div class="alert alert-{{ status_kind }} d-flex align-items-center gap-2 mb-4" role="status">
+        <i class="fa-solid {% if status_kind == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %}"></i>
+        <span>{{ status_message }}</span>
+    </div>
     {% endif %}
 
-    <div class="card ops-card mb-4">
-        <div class="card-body">
-            <h5 class="mb-3">Stats Globales</h5>
+    <section class="row g-3 mb-4" aria-label="Resumen de permisos">
+        <div class="col-12 col-md-4">
+            <article class="ops-card ops-stat">
+                <div class="ops-stat-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="ops-stat-value">{{ total_players }}</div>
+                <div class="ops-stat-label">Jugadores gestionados</div>
+            </article>
+        </div>
+        <div class="col-12 col-md-4">
+            <article class="ops-card ops-stat">
+                <div class="ops-stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="ops-stat-value">{{ enabled_player }}<span class="fs-6 fw-normal text-secondary"> / {{ total_players }}</span></div>
+                <div class="ops-stat-label">Análisis de jugador habilitados</div>
+            </article>
+        </div>
+        <div class="col-12 col-md-4">
+            <article class="ops-card ops-stat">
+                <div class="ops-stat-icon"><i class="fa-solid fa-gamepad"></i></div>
+                <div class="ops-stat-value">{{ enabled_match }}<span class="fs-6 fw-normal text-secondary"> / {{ total_players }}</span></div>
+                <div class="ops-stat-label">Análisis de partida habilitados</div>
+            </article>
+        </div>
+    </section>
+
+    <section aria-labelledby="permissions-heading">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-3">
+            <div>
+                <h2 id="permissions-heading" class="ops-section-title mb-1">Acceso por jugador</h2>
+                <p class="ops-muted mb-0">Un análisis nuevo consume el permiso de su tipo. Para autorizar otro, vuelve a habilitarlo.</p>
+            </div>
+            <div class="d-flex flex-column flex-sm-row gap-2">
+                <div class="input-group ops-filter">
+                    <span class="input-group-text"><i class="fa-solid fa-search"></i></span>
+                    <input id="player-search" type="search" class="form-control"
+                           placeholder="Buscar jugador o Riot ID" aria-label="Buscar jugador o Riot ID">
+                </div>
+                <select id="permission-filter" class="form-select ops-filter" aria-label="Filtrar por estado">
+                    <option value="all">Todos los estados</option>
+                    <option value="enabled">Con algún permiso activo</option>
+                    <option value="disabled">Sin permisos activos</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="ops-muted">Activa cada permiso de forma independiente.</span>
+            <span id="result-count" class="ops-muted">{{ total_players }} jugadores</span>
+        </div>
+
+        <div id="permission-rows" class="row g-3">
+            {% for p in players %}
+            {% set player_enabled = p.perm_jugador == 'SI' %}
+            {% set match_enabled = p.perm_partida == 'SI' %}
+            <div class="col-12 col-xl-6 permission-item"
+                 data-player="{{ (p.display_name or '') ~ ' ' ~ p.riot_id }}"
+                 data-enabled="{{ 'yes' if player_enabled or match_enabled else 'no' }}">
+                <article class="ops-player-card">
+                    <header class="d-flex align-items-center gap-3 mb-3">
+                        <div class="ops-player-avatar"><i class="fa-solid fa-user"></i></div>
+                        <div class="flex-grow-1 ops-player-meta">
+                            <div class="ops-player-name">{{ p.display_name or "Jugador sin nombre" }}</div>
+                            <div class="ops-riot-id"><code>{{ p.riot_id }}</code></div>
+                        </div>
+                        {% if player_enabled and match_enabled %}
+                        <span class="ops-status ops-status-on"><i class="fa-solid fa-check"></i>Completo</span>
+                        {% elif player_enabled or match_enabled %}
+                        <span class="ops-status ops-status-partial"><i class="fa-solid fa-adjust"></i>Parcial</span>
+                        {% else %}
+                        <span class="ops-status ops-status-off"><i class="fa-solid fa-ban"></i>Desactivado</span>
+                        {% endif %}
+                    </header>
+
+                    <div class="row g-2">
+                        <div class="col-12 col-md-6">
+                            <section class="ops-scope-card">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                                    <div class="ops-scope-title"><i class="fa-solid fa-chart-line ops-scope-icon me-2"></i>Análisis de jugador</div>
+                                    {% if player_enabled %}
+                                    <span class="ops-status ops-status-on">Activo</span>
+                                    {% else %}
+                                    <span class="ops-status ops-status-off">Inactivo</span>
+                                    {% endif %}
+                                </div>
+                                <form method="post">
+                                    <input type="hidden" name="action" value="save_permission">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="scope" value="jugador">
+                                    <input type="hidden" name="player_key" value="{{ p.player_key }}">
+                                    <label for="player-permission-{{ loop.index }}" class="form-label">Permiso</label>
+                                    <select id="player-permission-{{ loop.index }}" name="permitir_llamada" class="form-select form-select-sm">
+                                        <option value="SI" {% if player_enabled %}selected{% endif %}>Habilitado</option>
+                                        <option value="NO" {% if not player_enabled %}selected{% endif %}>Deshabilitado</option>
+                                    </select>
+                                    <label for="player-reason-{{ loop.index }}" class="form-label mt-2">Motivo</label>
+                                    <input id="player-reason-{{ loop.index }}" type="text" name="razon" class="form-control form-control-sm"
+                                           value="{{ p.reason_jugador or '' }}" placeholder="Opcional">
+                                    <details class="ops-path">
+                                        <summary>Ver archivo de configuración</summary>
+                                        <code>{{ p.path_jugador }}</code>
+                                    </details>
+                                    <button type="submit" class="btn btn-sm btn-primary ops-save">
+                                        <i class="fa-solid fa-save me-2"></i>Guardar permiso
+                                    </button>
+                                </form>
+                            </section>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <section class="ops-scope-card">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                                    <div class="ops-scope-title"><i class="fa-solid fa-gamepad ops-scope-icon me-2"></i>Análisis de partida</div>
+                                    {% if match_enabled %}
+                                    <span class="ops-status ops-status-on">Activo</span>
+                                    {% else %}
+                                    <span class="ops-status ops-status-off">Inactivo</span>
+                                    {% endif %}
+                                </div>
+                                <form method="post">
+                                    <input type="hidden" name="action" value="save_permission">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="scope" value="partida">
+                                    <input type="hidden" name="player_key" value="{{ p.player_key }}">
+                                    <label for="match-permission-{{ loop.index }}" class="form-label">Permiso</label>
+                                    <select id="match-permission-{{ loop.index }}" name="permitir_llamada" class="form-select form-select-sm">
+                                        <option value="SI" {% if match_enabled %}selected{% endif %}>Habilitado</option>
+                                        <option value="NO" {% if not match_enabled %}selected{% endif %}>Deshabilitado</option>
+                                    </select>
+                                    <label for="match-reason-{{ loop.index }}" class="form-label mt-2">Motivo</label>
+                                    <input id="match-reason-{{ loop.index }}" type="text" name="razon" class="form-control form-control-sm"
+                                           value="{{ p.reason_partida or '' }}" placeholder="Opcional">
+                                    <details class="ops-path">
+                                        <summary>Ver archivo de configuración</summary>
+                                        <code>{{ p.path_partida }}</code>
+                                    </details>
+                                    <button type="submit" class="btn btn-sm btn-primary ops-save">
+                                        <i class="fa-solid fa-save me-2"></i>Guardar permiso
+                                    </button>
+                                </form>
+                            </section>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            {% endfor %}
+        </div>
+        <div id="no-player-results" class="ops-no-results mt-3" hidden>
+            <i class="fa-solid fa-user-slash fa-2x mb-2"></i>
+            <div class="fw-semibold">No hay jugadores que coincidan</div>
+            <div class="small">Prueba con otro nombre o cambia el filtro de permisos.</div>
+        </div>
+    </section>
+
+    <details class="ops-card ops-tools mt-4">
+        <summary><i class="fa-solid fa-tools me-2"></i>Herramientas adicionales · estadísticas globales</summary>
+        <div class="ops-tools-body">
+            <p class="ops-muted">Controles avanzados de actualización de estadísticas.</p>
             <form method="post" class="row g-3 align-items-end mb-3">
                 <input type="hidden" name="action" value="save_stats_reload">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="col-12 col-md-3">
-                    <label class="form-label">forzar_recarga</label>
-                    <select name="forzar_recarga" class="form-select">
-                        <option value="SI" {% if forzar_recarga == "SI" %}selected{% endif %}>SI</option>
-                        <option value="NO" {% if forzar_recarga != "SI" %}selected{% endif %}>NO</option>
+                    <label for="force-reload" class="form-label">Forzar recarga</label>
+                    <select id="force-reload" name="forzar_recarga" class="form-select">
+                        <option value="SI" {% if forzar_recarga == "SI" %}selected{% endif %}>Sí</option>
+                        <option value="NO" {% if forzar_recarga != "SI" %}selected{% endif %}>No</option>
                     </select>
                 </div>
                 <div class="col-12 col-md-7">
-                    <label class="form-label">Razon</label>
-                    <input type="text" name="razon_reload" class="form-control" value="{{ razon_reload or '' }}" placeholder="Motivo del cambio">
+                    <label for="reload-reason" class="form-label">Motivo</label>
+                    <input id="reload-reason" type="text" name="razon_reload" class="form-control"
+                           value="{{ razon_reload or '' }}" placeholder="Motivo del cambio">
                 </div>
                 <div class="col-12 col-md-2 d-grid">
                     <button type="submit" class="btn btn-primary">Guardar</button>
                 </div>
             </form>
-            <div class="d-flex gap-2 align-items-center">
-                <button id="btnRefreshStatsNow" type="button" class="btn btn-outline-success btn-sm">Refrescar stats ahora</button>
-                <span id="refreshStatsResult" class="tiny-note"></span>
-            </div>
-            <div class="tiny-note mt-2">
-                Boton "Refrescar stats ahora" llama a <code>/api/update-global-stats</code>.
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <button id="btnRefreshStatsNow" type="button" class="btn btn-outline-success btn-sm">
+                    <i class="fa-solid fa-sync-alt me-2"></i>Refrescar estadísticas ahora
+                </button>
+                <span id="refreshStatsResult" class="ops-muted" role="status" aria-live="polite"></span>
             </div>
         </div>
-    </div>
-
-    <div class="card ops-card">
-        <div class="card-body">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
-                <div>
-                    <h5 class="mb-1">Permisos de análisis IA</h5>
-                    <div class="tiny-note">Un análisis nuevo consume el permiso correspondiente. Para permitir otro, vuelve a cambiarlo a SI.</div>
-                </div>
-                <input id="player-search" type="search" class="form-control form-control-sm"
-                       placeholder="Buscar jugador o Riot ID" aria-label="Buscar jugador" style="max-width: 320px;">
-            </div>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle permission-table">
-                    <thead>
-                        <tr>
-                            <th>Jugador</th>
-                            <th>Riot ID</th>
-                            <th>Permiso Analisis Jugador</th>
-                            <th>Permiso Analisis Partida</th>
-                        </tr>
-                    </thead>
-                    <tbody id="permission-rows">
-                        {% for p in players %}
-                        <tr data-player="{{ (p.display_name or '') ~ ' ' ~ p.riot_id }}">
-                            <td>{{ p.display_name or "-" }}</td>
-                            <td><code>{{ p.riot_id }}</code></td>
-                            <td>
-                                <form method="post" class="row g-2">
-                                    <input type="hidden" name="action" value="save_permission">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                    <input type="hidden" name="scope" value="jugador">
-                                    <input type="hidden" name="player_key" value="{{ p.player_key }}">
-                                    <div class="col-12 col-lg-3">
-                                        <select name="permitir_llamada" class="form-select form-select-sm">
-                                            <option value="SI" {% if p.perm_jugador == "SI" %}selected{% endif %}>SI</option>
-                                            <option value="NO" {% if p.perm_jugador != "SI" %}selected{% endif %}>NO</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-12 col-lg-7">
-                                        <input type="text" name="razon" class="form-control form-control-sm" value="{{ p.reason_jugador or '' }}" placeholder="Razon (opcional)">
-                                        <div class="code-path text-muted code-path"><code>{{ p.path_jugador }}</code></div>
-                                    </div>
-                                    <div class="col-12 col-lg-2 d-grid">
-                                        <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
-                                    </div>
-                                </form>
-                            </td>
-                            <td>
-                                <form method="post" class="row g-2">
-                                    <input type="hidden" name="action" value="save_permission">
-                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                                    <input type="hidden" name="scope" value="partida">
-                                    <input type="hidden" name="player_key" value="{{ p.player_key }}">
-                                    <div class="col-12 col-lg-3">
-                                        <select name="permitir_llamada" class="form-select form-select-sm">
-                                            <option value="SI" {% if p.perm_partida == "SI" %}selected{% endif %}>SI</option>
-                                            <option value="NO" {% if p.perm_partida != "SI" %}selected{% endif %}>NO</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-12 col-lg-7">
-                                        <input type="text" name="razon" class="form-control form-control-sm" value="{{ p.reason_partida or '' }}" placeholder="Razon (opcional)">
-                                        <div class="code-path text-muted code-path"><code>{{ p.path_partida }}</code></div>
-                                    </div>
-                                    <div class="col-12 col-lg-2 d-grid">
-                                        <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
-                                    </div>
-                                </form>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-            <div id="no-player-results" class="tiny-note mt-2" style="display:none;">No se encontraron jugadores.</div>
-        </div>
-    </div>
-</div>
+    </details>
+</main>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
 (() => {
     const search = document.getElementById("player-search");
-    const rows = Array.from(document.querySelectorAll("#permission-rows tr"));
+    const filter = document.getElementById("permission-filter");
+    const cards = Array.from(document.querySelectorAll(".permission-item"));
     const noResults = document.getElementById("no-player-results");
-    if (search && noResults) {
-        search.addEventListener("input", () => {
-            const query = search.value.trim().toLocaleLowerCase();
-            let visibleRows = 0;
-            rows.forEach((row) => {
-                const matches = row.dataset.player.toLocaleLowerCase().includes(query);
-                row.hidden = !matches;
-                if (matches) visibleRows += 1;
-            });
-            noResults.style.display = visibleRows ? "none" : "block";
+    const resultCount = document.getElementById("result-count");
+
+    const filterPlayers = () => {
+        const query = search.value.trim().toLocaleLowerCase();
+        const status = filter.value;
+        let visibleCards = 0;
+        cards.forEach((card) => {
+            const matchesName = card.dataset.player.toLocaleLowerCase().includes(query);
+            const matchesStatus = status === "all" ||
+                (status === "enabled" && card.dataset.enabled === "yes") ||
+                (status === "disabled" && card.dataset.enabled === "no");
+            const visible = matchesName && matchesStatus;
+            card.hidden = !visible;
+            if (visible) visibleCards += 1;
         });
+        noResults.hidden = visibleCards > 0;
+        resultCount.textContent = `${visibleCards} ${visibleCards === 1 ? "jugador" : "jugadores"}`;
+    };
+
+    if (search && filter && noResults && resultCount) {
+        search.addEventListener("input", filterPlayers);
+        filter.addEventListener("change", filterPlayers);
     }
 
     const btn = document.getElementById("btnRefreshStatsNow");
