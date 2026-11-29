@@ -1777,22 +1777,25 @@
         const body = document.body;
 
 
-        if (localStorage.getItem('darkMode') === 'enabled') {
+        const savedDarkMode = localStorage.getItem('darkMode');
+        const isDarkMode = savedDarkMode !== null
+            ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
+            : localStorage.getItem('theme') === 'dark';
+        if (isDarkMode) {
             body.classList.add('dark-mode');
             toggleModeBtn.textContent = 'Modo Claro';
         } else {
             toggleModeBtn.textContent = 'Modo Oscuro';
         }
+        localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+        localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
 
         toggleModeBtn.addEventListener('click', function() {
             body.classList.toggle('dark-mode');
-            if (body.classList.contains('dark-mode')) {
-                toggleModeBtn.textContent = 'Modo Claro';
-                localStorage.setItem('darkMode', 'enabled');
-            } else {
-                toggleModeBtn.textContent = 'Modo Oscuro';
-                localStorage.setItem('darkMode', 'disabled');
-            }
+            const isDarkMode = body.classList.contains('dark-mode');
+            toggleModeBtn.textContent = isDarkMode ? 'Modo Claro' : 'Modo Oscuro';
+            localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
         });
 
         // Banner dynamic images (if needed, this logic seems specific)

@@ -83,18 +83,24 @@
 <script>
     // Cargar preferencia de modo oscuro
     function loadDarkMode() {
-        const darkMode = localStorage.getItem('darkMode') === 'true';
+        const savedDarkMode = localStorage.getItem('darkMode');
+        const darkMode = savedDarkMode !== null
+            ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
+            : localStorage.getItem('theme') === 'dark';
         if (darkMode) {
             document.body.classList.add('dark-mode');
-            document.querySelector('#toggle-mode').textContent = 'Modo Claro';
         }
+        document.querySelector('#toggle-mode').textContent = darkMode ? 'Modo Claro' : 'Modo Oscuro';
+        localStorage.setItem('darkMode', darkMode ? 'enabled' : 'disabled');
+        localStorage.setItem('theme', darkMode ? 'dark' : 'light');
     }
 
     // Toggle modo oscuro
     document.getElementById('toggle-mode').addEventListener('click', function() {
         document.body.classList.toggle('dark-mode');
         const isDarkMode = document.body.classList.contains('dark-mode');
-        localStorage.setItem('darkMode', isDarkMode);
+        localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+        localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
         this.textContent = isDarkMode ? 'Modo Claro' : 'Modo Oscuro';
     });
 

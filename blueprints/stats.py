@@ -303,6 +303,7 @@ def estadisticas_globales():
             available_queues=[],
             needs_update=True,
             last_updated=None,
+            last_updated_is_stale=False,
             can_calculate=can_calc,
             seconds_remaining=seconds_left,
             time_remaining=time_str
@@ -462,22 +463,30 @@ def estadisticas_globales():
     # La fecha ya viene formateada desde el cálculo, pero manejamos ambos formatos
     # (ISO antiguo vs nuevo formato formateado)
     last_updated = None
+    last_updated_is_stale = False
     if calculated_at:
-        # Si ya está en formato dd/mm/yyyy, usar directamente
-        if isinstance(calculated_at, str) and len(calculated_at) == 19 and calculated_at[2] == '/' and calculated_at[5] == '/':
-            last_updated = calculated_at
-        else:
-            # Intentar parsear formato ISO
-            try:
-                # Quitar 'Z' si existe y reemplazar con +00:00
-                iso_str = calculated_at.replace('Z', '+00:00')
+        try:
+            if (
+                isinstance(calculated_at, str)
+                and len(calculated_at) == 19
+                and calculated_at[2] == '/'
+                and calculated_at[5] == '/'
+            ):
+                dt = datetime.strptime(calculated_at, "%d/%m/%Y %H:%M:%S")
+                dt = dt.replace(tzinfo=TARGET_TIMEZONE)
+            else:
+                iso_str = str(calculated_at).replace('Z', '+00:00')
                 dt = datetime.fromisoformat(iso_str)
-                # Convertir a timezone target
-                dt_target = dt.astimezone(TARGET_TIMEZONE)
-                last_updated = dt_target.strftime("%d/%m/%Y %H:%M:%S")
-            except:
-                # Si falla el parseo, usar el valor original
-                last_updated = str(calculated_at)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=TARGET_TIMEZONE)
+
+            dt_target = dt.astimezone(TARGET_TIMEZONE)
+            last_updated = dt_target.strftime("%d/%m/%Y %H:%M:%S")
+            last_updated_is_stale = (
+                datetime.now(TARGET_TIMEZONE) - dt_target
+            ).total_seconds() > GLOBAL_STATS_UPDATE_INTERVAL
+        except (ValueError, TypeError):
+            last_updated = str(calculated_at)
 
 
     
@@ -498,6 +507,7 @@ def estadisticas_globales():
         available_queues=available_queues,
         needs_update=False,
         last_updated=last_updated,
+        last_updated_is_stale=last_updated_is_stale,
         can_calculate=can_calc,
         seconds_remaining=seconds_left,
         time_remaining=time_str

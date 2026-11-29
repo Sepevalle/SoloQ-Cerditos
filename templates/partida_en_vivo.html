@@ -218,13 +218,20 @@
     document.addEventListener('DOMContentLoaded', () => {
         const toggleButton = document.getElementById('toggle-mode');
         const body = document.body;
-        if (localStorage.getItem('theme') === 'dark') {
+        const savedDarkMode = localStorage.getItem('darkMode');
+        const isDarkMode = savedDarkMode !== null
+            ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
+            : localStorage.getItem('theme') === 'dark';
+        if (isDarkMode) {
             body.classList.add('dark-mode');
-            toggleButton.textContent = 'Modo Claro';
         }
+        toggleButton.textContent = isDarkMode ? 'Modo Claro' : 'Modo Oscuro';
+        localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+        localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
         toggleButton.addEventListener('click', () => {
             body.classList.toggle('dark-mode');
             const dark = body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', dark ? 'enabled' : 'disabled');
             localStorage.setItem('theme', dark ? 'dark' : 'light');
             toggleButton.textContent = dark ? 'Modo Claro' : 'Modo Oscuro';
         });

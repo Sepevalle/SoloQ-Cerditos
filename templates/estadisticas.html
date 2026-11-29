@@ -101,6 +101,80 @@
         .dark-mode .card-body {
             background-color: #343a40 !important;
         }
+        .dark-mode .card .text-success {
+            color: #75d69c !important;
+        }
+        .dark-mode .card .text-danger {
+            color: #ff858f !important;
+        }
+        .stats-updated {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .5rem .8rem;
+            border: 1px solid #dee2e6;
+            border-radius: 999px;
+            background: #f8f9fa;
+            color: #495057;
+            font-size: .9rem;
+        }
+        .stats-updated.is-stale {
+            border-color: #e5b34d;
+            background: #fff8e6;
+            color: #74500a;
+        }
+        .dark-mode .stats-updated {
+            border-color: #495057;
+            background: #202b36;
+            color: #d3dde7 !important;
+        }
+        .dark-mode .stats-updated.is-stale {
+            border-color: #8d6a2a;
+            background: #43351a;
+            color: #ffdc91 !important;
+        }
+        .global-summary-row {
+            align-items: flex-start;
+        }
+        .champion-list-compact {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0 .75rem;
+        }
+        .champion-list-compact .list-group-item {
+            min-width: 0;
+            padding: .5rem .25rem;
+        }
+        .champion-list-compact .champion-entry {
+            display: inline-flex;
+            align-items: center;
+            min-width: 0;
+            gap: .4rem;
+        }
+        .champion-list-compact .champion-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .dark-mode .champion-list-compact .list-group-item {
+            background: transparent !important;
+        }
+        .personal-records-help {
+            border-left: 3px solid #0d6efd;
+            padding: .55rem .8rem;
+            background: #f1f6ff;
+            color: #334155;
+        }
+        .dark-mode .personal-records-help {
+            border-left-color: #66b3ff;
+            background: #202b36;
+            color: #d3dde7;
+        }
+        @media (max-width: 575.98px) {
+            .champion-list-compact {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
@@ -169,8 +243,9 @@
                 {% endif %}
             </form>
             {% if last_updated %}
-            <span class="text-muted">
+            <span class="stats-updated {% if last_updated_is_stale %}is-stale{% endif %}">
                 <i class="fas fa-clock me-1"></i>Última actualización: {{ last_updated }}
+                {% if last_updated_is_stale %}<strong>· Puede estar desactualizada</strong>{% endif %}
             </span>
             {% endif %}
         </div>
@@ -229,40 +304,43 @@
 
     <div class="tab-content" id="statsTabsContent">
         <div class="tab-pane fade" id="personal-records" role="tabpanel" aria-labelledby="personal-records-tab">
-            <div class="row mt-3">
-                <div class="col-md-3">
-                    <label for="playerSelect" class="form-label">Seleccionar Jugador:</label>
+            <div class="row g-3 mt-3">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="playerSelect" class="form-label">Jugador</label>
                     <select class="form-select" id="playerSelect">
-                        <option value="">-- Selecciona un jugador --</option>
+                        <option value="">-- Elige jugador --</option>
                         {# Options will be populated by JavaScript #}
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label for="accountSelect" class="form-label">Seleccionar Cuenta:</label>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="accountSelect" class="form-label">Cuenta</label>
                     <select class="form-select" id="accountSelect" disabled>
-                        <option value="">-- Selecciona una cuenta --</option>
+                        <option value="">-- Elige cuenta --</option>
                         {# Options will be populated by JavaScript #}
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label for="championSelect" class="form-label">Filtrar por Campeón:</label>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="championSelect" class="form-label">Campeón</label>
                     <select class="form-select" id="championSelect" disabled>
-                        <option value="all">-- Todos los campeones --</option>
+                        <option value="all">Todos</option>
                         {# Options will be populated by JavaScript #}
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label for="queueSelect" class="form-label">Filtrar por Cola:</label>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="queueSelect" class="form-label">Cola</label>
                     <select class="form-select" id="queueSelect" disabled>
-                        <option value="all">Todas las Colas</option>
+                        <option value="all">Todas</option>
                         {% for queue in available_queues %}
                         <option value="{{ queue.id }}">{{ queue.name }}</option>
                         {% endfor %}
                     </select>
                 </div>
             </div>
+            <p id="personalRecordsHelp" class="personal-records-help rounded mt-3 mb-0" aria-live="polite">
+                Paso 1 de 2: elige un jugador y después una cuenta para consultar sus récords.
+            </p>
             <div class="d-grid gap-2 mt-3">
-                <button class="btn btn-primary" id="showPersonalRecordsBtn" disabled>Mostrar Récords Personales</button>
+                <button class="btn btn-primary" id="showPersonalRecordsBtn" disabled>Ver récords personales</button>
             </div>
             <div id="personalRecordsDisplay" class="row mt-4">
                 {# Personal records will be displayed here #}
@@ -270,12 +348,12 @@
         </div>
         <div class="tab-pane fade show active" id="global-stats" role="tabpanel" aria-labelledby="global-stats-tab">
             {% if global_stats %}
-            <div class="row mb-4">
+            <div class="row mb-4 global-summary-row">
                 <!-- Global Stats Summary -->
                 <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100">
+                    <div class="card">
                         <div class="card-body text-center">
-                            <h5 class="card-title"><i class="fas fa-chart-pie"></i>Win Rate Global</h5>
+                            <h5 class="card-title"><i class="fas fa-chart-pie"></i>Tasa de victorias global</h5>
                             <p class="card-text fs-4 {% if global_stats.overall_win_rate >= 50 %}text-success{% else %}text-danger{% endif %}">
                                 {{ '%.2f' % global_stats.overall_win_rate }}%
                             </p>
@@ -284,15 +362,15 @@
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100">
+                    <div class="card">
                         <div class="card-body">
                             <h5 class="card-title text-center"><i class="fas fa-chess-queen"></i>Campeones Más Jugados</h5>
-                            <ul class="list-group list-group-flush">
+                            <ul class="list-group list-group-flush champion-list-compact">
                                 {% for champion, count in global_stats.most_played_champions %}
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
-                                    <span>
+                                    <span class="champion-entry">
                                         <img src="https://ddragon.leagueoflegends.com/cdn/{{ ddragon_version }}/img/champion/{{ champion }}.png" alt="{{ champion }}" class="imagen-jugador">
-                                        {{ champion }}
+                                        <span class="champion-name">{{ champion }}</span>
                                     </span>
                                     <span class="badge bg-primary rounded-pill">{{ count | thousands_separator }}</span>
                                 </li>
@@ -302,7 +380,7 @@
                     </div>
                 </div>
                  <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100">
+                    <div class="card">
                         <div class="card-body text-center">
                             <h5 class="card-title"><i class="fas fa-bolt"></i>Mayor Multikill</h5>
                             <p class="card-text fs-4">
@@ -437,9 +515,12 @@
         // Soporte para dos claves de localStorage usadas en distintas plantillas:
         // - 'darkMode' === 'enabled' (usado en index.html)
         // - 'theme' === 'dark' (usado en otras partes)
-        const savedDarkMode = localStorage.getItem('darkMode') === 'enabled';
-        const savedThemeDark = localStorage.getItem('theme') === 'dark';
-        const shouldBeDark = savedDarkMode || savedThemeDark;
+        const savedDarkMode = localStorage.getItem('darkMode');
+        const shouldBeDark = savedDarkMode !== null
+            ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
+            : localStorage.getItem('theme') === 'dark';
+        localStorage.setItem('darkMode', shouldBeDark ? 'enabled' : 'disabled');
+        localStorage.setItem('theme', shouldBeDark ? 'dark' : 'light');
 
         if (shouldBeDark) {
             body.classList.add('dark-mode');
@@ -503,6 +584,7 @@
         const queueSelect = document.getElementById('queueSelect');
         const showPersonalRecordsBtn = document.getElementById('showPersonalRecordsBtn');
         const personalRecordsDisplay = document.getElementById('personalRecordsDisplay');
+        const personalRecordsHelp = document.getElementById('personalRecordsHelp');
 
         let allPlayersData = {}; // To store players and their accounts/PUUIDs
 
@@ -524,14 +606,16 @@
                 }
             } catch (error) {
                 console.error('Error fetching players and accounts:', error);
+                personalRecordsHelp.textContent = 'No se pudo cargar la lista de jugadores. Inténtalo de nuevo más tarde.';
+                personalRecordsHelp.classList.add('text-danger');
                 personalRecordsDisplay.innerHTML = '<p class="text-danger">Error al cargar la lista de jugadores.</p>';
             }
         }
 
         // Function to populate accountSelect based on player selection
         playerSelect.addEventListener('change', function() {
-            accountSelect.innerHTML = '<option value="">-- Selecciona una cuenta --</option>'; // Clear previous options
-            championSelect.innerHTML = '<option value="all">-- Todos los campeones --</option>'; // Reset champion select
+            accountSelect.innerHTML = '<option value="">-- Elige cuenta --</option>';
+            championSelect.innerHTML = '<option value="all">Todos</option>';
             accountSelect.disabled = true;
             championSelect.disabled = true;
             queueSelect.disabled = true;
@@ -540,13 +624,21 @@
 
             const selectedPlayerName = playerSelect.value;
             if (selectedPlayerName && allPlayersData[selectedPlayerName]) {
-                allPlayersData[selectedPlayerName].forEach(account => {
+                const accounts = allPlayersData[selectedPlayerName];
+                accounts.forEach(account => {
                     const option = document.createElement('option');
                     option.value = account.puuid; // Use PUUID as value
                     option.textContent = account.riot_id; // Display Riot ID
                     accountSelect.appendChild(option);
                 });
-                accountSelect.disabled = false;
+                accountSelect.disabled = accounts.length === 0;
+                personalRecordsHelp.classList.remove('text-danger');
+                personalRecordsHelp.textContent = accounts.length
+                    ? 'Paso 2 de 2: elige una cuenta. Después podrás filtrar por campeón y cola.'
+                    : 'Este jugador no tiene cuentas disponibles.';
+            } else {
+                personalRecordsHelp.classList.remove('text-danger');
+                personalRecordsHelp.textContent = 'Paso 1 de 2: elige un jugador y después una cuenta para consultar sus récords.';
             }
         });
 
@@ -574,10 +666,11 @@
                     });
                     championSelect.disabled = false;
                 } else {
-                    console.log('No champions found for this player');
+                    personalRecordsHelp.textContent = 'No hay campeones disponibles para filtrar; puedes continuar con la cola.';
                 }
             } catch (error) {
                 console.error('Error fetching player champions:', error);
+                personalRecordsHelp.textContent = 'No se pudieron cargar los campeones; puedes consultar los récords sin ese filtro.';
             }
         }
 
@@ -589,6 +682,10 @@
             showPersonalRecordsBtn.disabled = !selectedPuuid;
             queueSelect.disabled = !selectedPuuid;
             personalRecordsDisplay.innerHTML = ''; // Clear displayed records
+            personalRecordsHelp.classList.remove('text-danger');
+            personalRecordsHelp.textContent = selectedPuuid
+                ? 'Cuenta seleccionada. El filtro de cola es opcional; el de campeón se activa si hay datos.'
+                : 'Elige una cuenta para activar los filtros y consultar sus récords.';
             fetchPlayerChampions(selectedPuuid);
         });
 

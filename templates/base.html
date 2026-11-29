@@ -406,18 +406,25 @@
         const toggleModeButton = document.getElementById("toggle-mode");
         const body = document.body;
 
-        if (localStorage.getItem('darkMode') === 'enabled') {
+        const savedDarkMode = localStorage.getItem('darkMode');
+        const isDarkMode = savedDarkMode !== null
+            ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
+            : localStorage.getItem('theme') === 'dark';
+        if (isDarkMode) {
             body.classList.add('dark-mode');
             toggleModeButton.textContent = 'Modo Claro';
         } else {
             toggleModeButton.textContent = 'Modo Oscuro';
         }
+        localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+        localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
 
         toggleModeButton.addEventListener('click', function() {
             body.classList.toggle('dark-mode');
             const isDarkMode = body.classList.contains('dark-mode');
             toggleModeButton.textContent = isDarkMode ? 'Modo Claro' : 'Modo Oscuro';
             localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
+            localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
         });
 
         const imagenesElo = {

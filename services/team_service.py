@@ -115,6 +115,7 @@ def build_team_dashboard():
             "queue_stats": [],
             "recent_form": [],
             "champion_compositions": [],
+            "valid_roster_count": len(complete_roster),
             "missing_roster": True,
         }
 
@@ -142,6 +143,7 @@ def build_team_dashboard():
         "objective_profile": _build_objective_profile(team_matches),
         "recent_trends": _build_recent_trends(team_matches),
         "insights": _build_team_insights(team_matches),
+        "valid_roster_count": len(complete_roster),
         "missing_roster": False,
     }
 
