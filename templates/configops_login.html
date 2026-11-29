@@ -92,17 +92,13 @@
             {% if setup_required %}
             <span class="ops-status ops-status-partial mb-3"><i class="fa-solid fa-triangle-exclamation"></i>Configuración pendiente</span>
             <h2 class="mb-2">Activa el panel</h2>
-            <p class="ops-access-muted mb-4">Faltan variables de entorno necesarias para proteger la sesión de administración.</p>
+            <p class="ops-access-muted mb-4">Falta configurar el token privado que protege el acceso de administración.</p>
             <div class="ops-setup-step">
                 <span class="ops-setup-number">1</span>
-                <div><strong>ADMIN_TOKEN</strong><div class="ops-access-muted">Token privado para iniciar sesión en este panel.</div></div>
-            </div>
-            <div class="ops-setup-step">
-                <span class="ops-setup-number">2</span>
-                <div><strong>SECRET_KEY</strong><div class="ops-access-muted">Clave segura que firma las sesiones web.</div></div>
+                <div><strong>ADMIN_TOKEN</strong><div class="ops-access-muted">Configura este valor una vez en el entorno del servicio y úsalo para iniciar sesión desde tus dispositivos.</div></div>
             </div>
             <div class="alert alert-warning mt-3 mb-0">
-                Define ambas variables en la configuración del servicio y reinícialo. Usa valores distintos y no los compartas ni los guardes en el repositorio.
+                Define un token aleatorio en la configuración del servicio y reinícialo. No lo compartas ni lo guardes en el repositorio.
             </div>
             {% else %}
             <span class="ops-status ops-status-on mb-3"><i class="fa-solid fa-lock"></i>Acceso protegido</span>

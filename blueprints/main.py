@@ -1,11 +1,11 @@
-from flask import Blueprint, abort, redirect, render_template, request, Response, session, url_for
+from flask import Blueprint, abort, redirect, render_template, request, Response, url_for
 from datetime import datetime, timezone, timedelta
 import hmac
-import os
 import secrets
 import time
 import threading
 import config.settings as settings
+from itsdangerous import BadSignature, URLSafeTimedSerializer
 
 from config.settings import TARGET_TIMEZONE, ACTIVE_SPLIT_KEY, SPLITS, INDEX_JSON_MAX_AGE
 from services.cache_service import (
@@ -29,6 +29,30 @@ from services.riot_api import esta_en_partida, obtener_nombre_campeon, RIOT_API_
 from services.live_game_service import get_active_live_games, get_live_game_by_id
 from services.player_service import get_all_players_with_puuids
 from utils.helpers import calcular_valor_clasificacion
+
+
+CONFIGOPS_SESSION_COOKIE = "configops_session"
+CONFIGOPS_SESSION_MAX_AGE = 8 * 60 * 60
+
+
+def _get_configops_serializer():
+    return URLSafeTimedSerializer(settings.ADMIN_TOKEN, salt="configops-session")
+
+
+def _read_configops_session(serializer):
+    signed_session = request.cookies.get(CONFIGOPS_SESSION_COOKIE)
+    if not signed_session:
+        return None
+
+    try:
+        auth_data = serializer.loads(signed_session, max_age=CONFIGOPS_SESSION_MAX_AGE)
+    except BadSignature:
+        return None
+
+    if not isinstance(auth_data, dict) or not isinstance(auth_data.get("csrf_token"), str):
+        return None
+    return auth_data
+
 
 # Importar el generador de JSON para el index
 from services.index_json_generator import (
@@ -258,37 +282,42 @@ def configops():
     - Permisos de analisis IA por jugador (scope jugador / partida)
     - Config de recarga forzada de estadisticas
     """
-    if (
-        not settings.ADMIN_TOKEN
-        or not settings.SECRET_KEY
-        or os.environ.get("SECRET_KEY") != settings.SECRET_KEY
-    ):
+    if not settings.ADMIN_TOKEN:
         return render_template(
             'configops_login.html',
             setup_required=True,
         ), 503
 
+    serializer = _get_configops_serializer()
     action = (request.form.get('action') or '').strip() if request.method == 'POST' else ''
     if request.method == 'POST' and action == 'admin_login':
         submitted_token = (request.form.get('admin_token') or '').encode('utf-8')
         expected_token = settings.ADMIN_TOKEN.encode('utf-8')
         if hmac.compare_digest(submitted_token, expected_token):
-            session.clear()
-            session['configops_authenticated'] = True
-            session['configops_csrf_token'] = secrets.token_urlsafe(32)
-            session.permanent = True
-            return redirect(url_for('main.configops'))
+            csrf_token = secrets.token_urlsafe(32)
+            response = redirect(url_for('main.configops'))
+            response.set_cookie(
+                CONFIGOPS_SESSION_COOKIE,
+                serializer.dumps({"csrf_token": csrf_token}),
+                max_age=CONFIGOPS_SESSION_MAX_AGE,
+                httponly=True,
+                secure=not settings.DEBUG,
+                samesite="Strict",
+                path="/configops",
+            )
+            return response
 
         return render_template(
             'configops_login.html',
             login_error="Token incorrecto. Comprueba ADMIN_TOKEN.",
         ), 401
 
-    if session.get('configops_authenticated') is not True:
+    auth_data = _read_configops_session(serializer)
+    if not auth_data:
         return render_template('configops_login.html')
 
     if request.method == 'POST':
-        expected_csrf = session.get('configops_csrf_token', '')
+        expected_csrf = auth_data["csrf_token"]
         submitted_csrf = request.form.get('csrf_token', '')
         if not expected_csrf or not hmac.compare_digest(
             submitted_csrf.encode('utf-8'),
@@ -297,8 +326,15 @@ def configops():
             abort(400, description="Token de seguridad inválido.")
 
         if action == 'admin_logout':
-            session.clear()
-            return redirect(url_for('main.configops'))
+            response = redirect(url_for('main.configops'))
+            response.delete_cookie(
+                CONFIGOPS_SESSION_COOKIE,
+                httponly=True,
+                secure=not settings.DEBUG,
+                samesite="Strict",
+                path="/configops",
+            )
+            return response
 
     status_message = None
     status_kind = "info"
@@ -381,7 +417,7 @@ def configops():
             razon_reload=(reload_content or {}).get("razon", ""),
             status_message=status_message,
             status_kind=status_kind,
-            csrf_token=session['configops_csrf_token'],
+            csrf_token=auth_data["csrf_token"],
             ddragon_version=settings.DDRAGON_VERSION,
             has_player_data=True,
         )
