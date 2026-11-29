@@ -152,6 +152,133 @@
             border-color: #dee2e6;
             color: #212529;
         }
+        #jugadoresTable {
+            min-width: 1260px;
+            margin-bottom: 0;
+        }
+        #jugadoresTable thead th {
+            line-height: 1.3;
+            padding: 12px 10px !important;
+        }
+        #jugadoresTable .sticky-position,
+        #jugadoresTable .sticky-player {
+            position: sticky;
+            background-color: #fff !important;
+        }
+        #jugadoresTable .sticky-position {
+            left: 0;
+            width: 88px;
+            min-width: 88px;
+            max-width: 88px;
+            z-index: 2;
+        }
+        #jugadoresTable .sticky-player {
+            left: 88px;
+            min-width: 180px;
+            z-index: 2;
+            border-right: 1px solid #dee2e6;
+        }
+        #jugadoresTable thead .sticky-position,
+        #jugadoresTable thead .sticky-player {
+            z-index: 4;
+        }
+        #jugadoresTable tbody tr:nth-of-type(odd) > .sticky-position,
+        #jugadoresTable tbody tr:nth-of-type(odd) > .sticky-player {
+            background-color: #f2f2f2 !important;
+        }
+        #jugadoresTable tbody tr:hover > .sticky-position,
+        #jugadoresTable tbody tr:hover > .sticky-player {
+            background-color: #e9ecef !important;
+        }
+        .player-table-scroll {
+            border-radius: .5rem;
+            scrollbar-color: #6c757d #e9ecef;
+        }
+        .player-table-scroll:focus-visible {
+            outline: 3px solid #0d6efd;
+            outline-offset: 2px;
+        }
+        .table-scroll-hint {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            margin-bottom: .65rem;
+            padding: .6rem .85rem;
+            border: 1px solid #cfe2ff;
+            border-radius: .5rem;
+            background: #f1f6ff;
+            color: #334155;
+            font-size: .9rem;
+        }
+        .table-scroll-hint[hidden] {
+            display: none !important;
+        }
+        .player-avatar {
+            display: grid;
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            overflow: hidden;
+            border-radius: 50%;
+            background: #e8f1f5;
+            color: #285667;
+            font-size: .85rem;
+            font-weight: 700;
+        }
+        .jugador-identidad {
+            display: flex;
+            align-items: center;
+            gap: .6rem;
+            white-space: nowrap;
+        }
+        .player-avatar .imagen-jugador {
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0;
+        }
+        .player-avatar-fallback {
+            display: grid;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+        }
+        .player-avatar-fallback[hidden] {
+            display: none !important;
+        }
+        .dark-mode .player-table-scroll {
+            scrollbar-color: #6c757d #343a40;
+        }
+        .dark-mode .table-scroll-hint {
+            border-color: #34475b;
+            background: #202b36;
+            color: #d3dde7;
+        }
+        .dark-mode .player-avatar {
+            background: #263c55;
+            color: #d3eaff;
+        }
+        .dark-mode #jugadoresTable thead th {
+            background-color: #343a40 !important;
+            color: #f8f9fa !important;
+            border-color: #6c757d !important;
+        }
+        .dark-mode #jugadoresTable thead th * {
+            color: #f8f9fa !important;
+        }
+        .dark-mode #jugadoresTable tbody > tr > .sticky-position,
+        .dark-mode #jugadoresTable tbody > tr > .sticky-player {
+            background-color: #343a40 !important;
+            border-color: #6c757d !important;
+        }
+        .dark-mode #jugadoresTable tbody tr:nth-of-type(odd) > .sticky-position,
+        .dark-mode #jugadoresTable tbody tr:nth-of-type(odd) > .sticky-player {
+            background-color: #343a40 !important;
+        }
+        .dark-mode #jugadoresTable tbody tr:hover > .sticky-position,
+        .dark-mode #jugadoresTable tbody tr:hover > .sticky-player {
+            background-color: #3e444a !important;
+        }
         /* Estilos específicos para tabla en modo oscuro */
         .dark-mode .table {
             background-color: transparent;
@@ -541,35 +668,42 @@
     </div>
     </div>
     
-    <div class="row my-3">
-        <div class="col-12">
-            <label for="filtro" class="me-2 fw-bold">Filtrar por cola:</label>
-            <select id="filtro" class="form-select d-inline-block w-auto">
-                <option value="RANKED_SOLO_5x5" selected>SOLOQ</option>
-                <option value="RANKED_FLEX_SR">FLEX</option>
-                <option value="todo">TODO</option>
-            </select>
+    <div class="container-fluid px-3 px-md-5">
+        <div class="row my-3">
+            <div class="col-12 d-flex align-items-center flex-wrap gap-2">
+                <label for="filtro" class="fw-bold mb-0">Filtrar por cola:</label>
+                <select id="filtro" class="form-select d-inline-block w-auto">
+                    <option value="RANKED_SOLO_5x5" selected>SOLOQ</option>
+                    <option value="RANKED_FLEX_SR">FLEX</option>
+                    <option value="todo">TODO</option>
+                </select>
+            </div>
         </div>
     </div>
     
+    <div class="container-fluid px-3 px-md-5">
     {% if datos_jugadores %}
-    <div class="table-responsive">
+        <div id="table-scroll-hint" class="table-scroll-hint" role="note" hidden>
+            <i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i>
+            <span>Desliza la tabla para consultar todas las estadísticas. Las columnas de jugador y posición permanecen visibles.</span>
+        </div>
+        <div class="table-responsive player-table-scroll" role="region" aria-label="Estadísticas de jugadores; desplazable horizontalmente" tabindex="0">
         <table class="table table-hover table-striped" id="jugadoresTable">
             <thead>
                 <tr>
-                    <th data-sort-by="elo">Posición</th>
-                    <th data-sort-by="jugador">Jugador</th>
+                    <th class="sticky-position" data-sort-by="elo">Posición</th>
+                    <th class="sticky-player" data-sort-by="jugador">Jugador</th>
                     <th>Campeón Principal</th>
-                    <th data-sort-by="game_name">Game Name</th>
+                    <th data-sort-by="game_name">Nombre en juego</th>
                     <th data-sort-by="elo">Elo</th>
-                    <th data-sort-by="wins">Wins</th>
-                    <th data-sort-by="losses">Losses</th>
-                    <th data-sort-by="total_games">Total Games</th>
-                    <th data-sort-by="win_rate">Win Rate</th>
+                    <th data-sort-by="wins">Victorias</th>
+                    <th data-sort-by="losses">Derrotas</th>
+                    <th data-sort-by="total_games">Partidas</th>
+                    <th data-sort-by="win_rate">Win rate</th>
                     <th class="hidden">Valor Clasificación</th>
-                    <th>Dist. Peak Elo</th>
+                    <th>Dist. al peak</th>
                     <th data-sort-by="lp_change_24h">LP en 24h</th>
-                    <th>Racha Actual</th> {# Nueva columna para la racha #}
+                    <th>Racha</th>
                     <th>Dif. Elo</th>
                     <th>Estado</th>
                 </tr>
@@ -579,17 +713,18 @@
                 {% set total_games = jugador.wins + jugador.losses %}
                 {% set win_rate = (jugador.wins / total_games * 100) if total_games > 0 else 0 %}
                 <tr class="queue-type {{ jugador.queue_type }}" data-puuid="{{ jugador.puuid }}" data-jugador="{{ jugador.jugador }}">
-                    <td></td>
-                    <td class="jugador-columna">
-
-                        <div class="d-flex align-items-center">
+                    <td class="sticky-position"></td>
+                    <td class="jugador-columna sticky-player">
+                        <div class="jugador-identidad">
+                            <span class="player-avatar" aria-hidden="true">
                             <img
                                 src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/img_perfil/{{ jugador.jugador }}.png"
-                                alt="Imagen de {{ jugador.jugador }}"
+                                alt=""
                                 class="imagen-jugador"
-                                style="width:32px; height:32px; object-fit:cover; border-radius:50%; background: #fff;"
-                                onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\'><circle cx=\'16\' cy=\'16\' r=\'16\' fill=\'white\'/></svg>';">
-                            <span class="ms-2">{{ jugador.jugador }}</span>
+                                onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+                                <span class="player-avatar-fallback" hidden>{{ jugador.jugador[0]|upper if jugador.jugador else 'J' }}</span>
+                            </span>
+                            <span>{{ jugador.jugador }}</span>
                         </div>
                     </td>
                     <td>
@@ -680,17 +815,17 @@
                         </a>
                     </td>
 
-
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
-    </div>
+        </div>
     {% else %}
     <div class="alert alert-info text-center" role="alert">
         No hay datos de jugadores disponibles para mostrar en este momento. Por favor, inténtalo de nuevo más tarde.
     </div>
     {% endif %}
+    </div>
 </div>
 
 </div> <!-- Cierre de main-content -->
@@ -798,6 +933,13 @@
         const table = document.getElementById("jugadoresTable");
         const tbody = table.querySelector("tbody");
         const headers = table.querySelectorAll("thead th[data-sort-by]");
+        const tableScroll = table.closest(".player-table-scroll");
+        const tableScrollHint = document.getElementById("table-scroll-hint");
+        const updateTableScrollHint = () => {
+            tableScrollHint.hidden = tableScroll.scrollWidth <= tableScroll.clientWidth + 1;
+        };
+        updateTableScrollHint();
+        window.addEventListener("resize", updateTableScrollHint);
 
         // Estado actual de la ordenación
         let currentSort = {
