@@ -54,6 +54,32 @@
     .ops-stat-label { margin-top: .4rem; color: #687386; font-size: .86rem; }
     .ops-section-title { font-size: 1.2rem; font-weight: 700; letter-spacing: -.02em; }
     .ops-muted { color: #687386; font-size: .9rem; }
+    .ops-global-control {
+        border: 1px solid #d6e8e8;
+        border-left: 4px solid #249b81;
+        border-radius: 1rem;
+        background: linear-gradient(110deg, #f1fbf8, #fff 70%);
+        box-shadow: 0 .4rem 1.5rem rgba(25, 39, 61, .055);
+    }
+    .ops-global-control.is-disabled {
+        border-color: #f0ddc4;
+        border-left-color: #cf7b2c;
+        background: linear-gradient(110deg, #fff8ed, #fff 70%);
+    }
+    .ops-global-icon {
+        display: grid;
+        flex: 0 0 3rem;
+        width: 3rem;
+        height: 3rem;
+        place-items: center;
+        border-radius: 1rem;
+        color: #127348;
+        background: #dff4e9;
+        font-size: 1.2rem;
+    }
+    .ops-global-control.is-disabled .ops-global-icon { color: #9a5a18; background: #ffebcf; }
+    .ops-global-control .form-check-input { width: 2.8rem; height: 1.45rem; cursor: pointer; }
+    .ops-global-control .form-check-input:checked { background-color: #198754; border-color: #198754; }
     .ops-filter { min-width: min(100%, 220px); }
     .ops-player-card {
         height: 100%;
@@ -117,6 +143,15 @@
     .dark-mode .ops-dashboard .form-label { color: #d3dae4; }
     .dark-mode .ops-status-off { color: #d3dae4; background: #394454; }
     .dark-mode .ops-stat-value .text-secondary { color: #aeb8c7 !important; }
+    .dark-mode .ops-global-control,
+    .dark-mode .ops-global-control.is-disabled {
+        border-color: #394454;
+        background: #202733;
+    }
+    .dark-mode .ops-global-control { border-left-color: #45bd95; }
+    .dark-mode .ops-global-control.is-disabled { border-left-color: #d59650; }
+    .dark-mode .ops-global-icon { color: #8de0b4; background: #254537; }
+    .dark-mode .ops-global-control.is-disabled .ops-global-icon { color: #f0cc75; background: #4a3e21; }
     @media (max-width: 575.98px) {
         .ops-hero { border-radius: .9rem; }
         .ops-player-card { padding: .8rem; }
@@ -177,11 +212,49 @@
         </div>
     </section>
 
+    <section class="ops-global-control {% if not ia_global_habilitada %}is-disabled{% endif %} p-3 p-lg-4 mb-4"
+             aria-labelledby="global-ai-heading">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center gap-3">
+            <div class="ops-global-icon">
+                <i class="fa-solid {% if ia_global_habilitada %}fa-power-off{% else %}fa-ban{% endif %}"></i>
+            </div>
+            <div class="flex-grow-1">
+                <div class="ops-eyebrow text-uppercase" style="color:{% if ia_global_habilitada %}#17825f{% else %}#a7651f{% endif %};">Control global</div>
+                <h2 id="global-ai-heading" class="ops-section-title mb-1">
+                    {% if ia_global_habilitada %}IA habilitada{% else %}IA deshabilitada globalmente{% endif %}
+                </h2>
+                <p class="ops-muted mb-0">
+                    {% if ia_global_habilitada %}
+                    Los jugadores con permiso individual activo pueden solicitar análisis.
+                    {% else %}
+                    El bloqueo global prevalece sobre los permisos individuales y detiene todos los análisis.
+                    {% endif %}
+                </p>
+            </div>
+            <form method="post" class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                <input type="hidden" name="action" value="save_ai_global">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="form-check form-switch m-0">
+                    <input id="global-ai-toggle" class="form-check-input" type="checkbox" role="switch"
+                           name="permitir_ia" value="SI" {% if ia_global_habilitada %}checked{% endif %}>
+                    <label class="form-check-label fw-semibold ms-2" for="global-ai-toggle">
+                        {% if ia_global_habilitada %}Activa{% else %}Inactiva{% endif %}
+                    </label>
+                </div>
+                <input type="text" name="razon_ia" class="form-control form-control-sm"
+                       value="{{ razon_ia_global or '' }}" placeholder="Motivo (opcional)" aria-label="Motivo del cambio global">
+                <button type="submit" class="btn {% if ia_global_habilitada %}btn-outline-success{% else %}btn-outline-warning{% endif %} text-nowrap">
+                    Guardar estado global
+                </button>
+            </form>
+        </div>
+    </section>
+
     <section aria-labelledby="permissions-heading">
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-3">
             <div>
                 <h2 id="permissions-heading" class="ops-section-title mb-1">Acceso por jugador</h2>
-                <p class="ops-muted mb-0">Un análisis nuevo consume el permiso de su tipo. Para autorizar otro, vuelve a habilitarlo.</p>
+                <p class="ops-muted mb-0">Los permisos individuales permanecen activos hasta que los cambies. El interruptor global puede bloquearlos temporalmente.</p>
             </div>
             <div class="d-flex flex-column flex-sm-row gap-2">
                 <div class="input-group ops-filter">

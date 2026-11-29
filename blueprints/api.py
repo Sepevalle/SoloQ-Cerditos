@@ -6,13 +6,19 @@ from services.player_service import get_all_accounts, get_all_puuids, get_player
 from services.match_service import get_player_match_history
 from services.stats_service import calculate_personal_records
 from services.cache_service import global_stats_cache
-from services.ai_service import check_player_permission, analyze_matches, analyze_match_detail, normalize_match_detail_output, block_player_permission, get_time_until_next_analysis, force_enable_permission
+from services.ai_service import (
+    check_player_permission,
+    is_ai_globally_enabled,
+    analyze_matches,
+    analyze_match_detail,
+    normalize_match_detail_output,
+    get_time_until_next_analysis,
+)
 from services.github_service import (
     read_match_timeline,
     save_match_timeline,
     read_match_detail_analysis,
     save_match_detail_analysis,
-    get_permission_file_path,
 )
 
 from services.riot_api import ALL_CHAMPIONS, esta_en_partida, obtener_nombre_campeon, obtener_timeline_partida, RIOT_API_KEY
@@ -151,13 +157,19 @@ def get_global_stats():
 def analizar_partidas(puuid):
     """Endpoint para análisis de partidas con Gemini AI."""
     try:
-        permission_key = get_riot_id_for_puuid(puuid) or puuid
-        # Verificar permiso (nuevo sistema con tiempo)
-        tiene_permiso, permiso_sha, permiso_content, segundos_restantes = check_player_permission(permission_key, scope="jugador")
-        
-        # Obtener info de tiempo para mostrar al usuario
-        tiempo_info = get_time_until_next_analysis(permission_key, scope="jugador")
+        if not is_ai_globally_enabled():
+            return jsonify({
+                "error": "IA deshabilitada",
+                "mensaje": "El uso de análisis con IA está deshabilitado globalmente.",
+            }), 503
 
+        permission_key = get_riot_id_for_puuid(puuid) or puuid
+        tiene_permiso, _, _, _ = check_player_permission(permission_key, scope="jugador")
+        if not tiene_permiso:
+            return jsonify({
+                "error": "Permiso denegado",
+                "mensaje": "El análisis de IA está deshabilitado para este jugador.",
+            }), 403
         
         # Obtener partidas de SoloQ (últimas 5 para análisis)
         historial = get_player_match_history(puuid, limit=20)
@@ -194,10 +206,10 @@ def analizar_partidas(puuid):
                     'hours_old': round(horas_antiguo, 1),
                     'origen': 'cache',
                     'button_label': f"Análisis en caché ({round(horas_antiguo, 1)}h)",
-                    'tiempo_restante': tiempo_info.get('tiempo_restante_texto', 'Disponible'),
-                    'proximo_analisis_disponible': tiempo_info.get('disponible', True),
-                    'segundos_restantes': segundos_restantes,
-                    'modo_forzado': tiempo_info.get('modo_forzado', False)
+                    'tiempo_restante': 'Disponible',
+                    'proximo_analisis_disponible': True,
+                    'segundos_restantes': 0,
+                    'modo_forzado': False
                 }
                 return jsonify({
                     "origen": "cache",
@@ -205,68 +217,19 @@ def analizar_partidas(puuid):
                     **result
                 })
 
-            
-            # Si no tiene permiso y análisis reciente, aplicar cooldown
-            if not tiene_permiso and segundos_restantes > 0:
-                result = prev_analysis['data']
-                result['_metadata'] = {
-                    'generated_at': time.strftime('%d/%m/%Y %H:%M', time.localtime(timestamp_analisis)),
-                    'is_outdated': True,
-                    'hours_old': round(horas_antiguo, 1),
-                    'tiempo_restante': tiempo_info.get('tiempo_restante_texto', 'Calculando...'),
-                    'proximo_analisis_disponible': False,
-                    'segundos_restantes': segundos_restantes,
-                    'modo_forzado': False
-                }
-                return jsonify({
-                    "error": "Cooldown",
-                    "mensaje": f"Próximo análisis disponible en: {tiempo_info.get('tiempo_restante_texto', '24h')}",
-                    "analisis_previo": result,
-                    "tiempo_restante": tiempo_info.get('tiempo_restante_texto', '24h'),
-                    "segundos_restantes": segundos_restantes,
-                    "puede_forzar": tiempo_info.get('puede_forzar', False),
-                    "ultima_llamada": tiempo_info.get('ultima_llamada', 0)
-                }), 429
-        
-        # Si no tiene permiso pero hay análisis previo, devolverlo
-        if not tiene_permiso and prev_analysis:
-            result = prev_analysis['data']
-            result['_metadata'] = {
-                'generated_at': time.strftime('%d/%m/%Y %H:%M', time.localtime(prev_analysis.get('timestamp', 0))),
-                'is_outdated': True,
-                'tiempo_restante': tiempo_info.get('tiempo_restante_texto', 'Calculando...'),
-                'segundos_restantes': segundos_restantes
-            }
-            return jsonify({"origen": "github_antiguo", **result}), 200
-        
-        # Si no tiene permiso y no hay análisis previo, no generar.
-        if not tiene_permiso and not prev_analysis:
-            return jsonify({
-                "error": "Permiso denegado",
-                "mensaje": f"Análisis deshabilitado para este jugador. Activa permitir_llamada=SI en {get_permission_file_path(permission_key, scope='jugador')} para habilitar una consulta.",
-                "puede_forzar": False
-            }), 403
-
-        
-        # Tiene permiso, generar nuevo análisis
         riot_id = get_riot_id_for_puuid(puuid) or puuid
         player_name = get_player_display_name(riot_id) if riot_id != puuid else None
         
         result = analyze_matches(puuid, matches_soloq, player_name, cache_key=permission_key)
-        
-        # Determinar si es modo forzado (el permiso estaba en modo forzado)
-        es_forzado = permiso_content.get('modo_forzado', False) if permiso_content else False
-        
-        # Bloquear permiso después de usar (con flag de forzado si aplica)
-        block_player_permission(permission_key, permiso_sha, force_mode=es_forzado, scope="jugador")
         
         if isinstance(result, tuple):
             error_result = result[0]
             error_result['_metadata'] = {
                 'origen': 'error',
                 'button_label': 'Error - Reintentar',
-                'tiempo_restante': '24h',
-                'proximo_analisis_disponible': False
+                'tiempo_restante': 'Disponible',
+                'proximo_analisis_disponible': True,
+                'segundos_restantes': 0
             }
             return jsonify(error_result), result[1]
         
@@ -277,16 +240,16 @@ def analizar_partidas(puuid):
             'is_outdated': False,
             'hours_old': 0,
             'origen': 'nuevo',
-            'button_label': '✨ Nuevo análisis generado' if not es_forzado else '🔥 Análisis forzado generado',
-            'tiempo_restante': '24h',
-            'proximo_analisis_disponible': False,
-            'segundos_restantes': 24 * 3600,  # 24 horas en segundos
-            'modo_forzado': es_forzado
+            'button_label': '✨ Nuevo análisis generado',
+            'tiempo_restante': 'Disponible',
+            'proximo_analisis_disponible': True,
+            'segundos_restantes': 0,
+            'modo_forzado': False
         }
         
         return jsonify({
             "origen": "nuevo",
-            "mensaje": "Análisis generado con Coach IA Gemini" if not es_forzado else "Análisis FORZADO generado (manual)",
+            "mensaje": "Análisis generado con Coach IA",
             **result
         }), 200
 
@@ -307,6 +270,7 @@ def get_analysis_status(puuid):
     """
     try:
         permission_key = get_riot_id_for_puuid(puuid) or puuid
+        ai_globally_enabled = is_ai_globally_enabled()
         tiempo_info = get_time_until_next_analysis(permission_key, scope="jugador")
         
         # Verificar si hay análisis previo
@@ -314,15 +278,20 @@ def get_analysis_status(puuid):
         prev_analysis, _ = read_analysis(permission_key)
         
         response = {
-            "disponible": tiempo_info.get('disponible', True),
+            "disponible": ai_globally_enabled and tiempo_info.get('disponible', True),
+            "ia_habilitada_globalmente": ai_globally_enabled,
             "segundos_restantes": tiempo_info.get('segundos_restantes', 0),
-            "tiempo_restante_texto": tiempo_info.get('tiempo_restante_texto', 'Desponible'),
+            "tiempo_restante_texto": tiempo_info.get('tiempo_restante_texto', 'Disponible'),
             "puede_forzar": tiempo_info.get('puede_forzar', False),
             "modo_forzado": tiempo_info.get('modo_forzado', False),
             "ultima_llamada": tiempo_info.get('ultima_llamada', 0),
             "proxima_disponible": tiempo_info.get('proxima_disponible', 0),
             "tiene_analisis_previo": prev_analysis is not None
         }
+        if not ai_globally_enabled:
+            response["mensaje"] = "El uso de análisis con IA está deshabilitado globalmente."
+        elif not tiempo_info.get('disponible', True):
+            response["mensaje"] = "El análisis de IA está deshabilitado para este jugador."
         
         # Si hay análisis previo, añadir info
         if prev_analysis:
@@ -345,39 +314,18 @@ def get_analysis_status(puuid):
 
 @api_bp.route('/analisis-ia/<puuid>/force', methods=['POST'])
 def force_analysis_enable(puuid):
-    """
-    Endpoint para forzar la habilitación del análisis.
-    Permite saltarse el cooldown de 24h.
-    Requiere confirmación (no es automático por seguridad).
-    """
+    """Compatibility endpoint; only administrators can change AI permissions."""
     try:
-        permission_key = get_riot_id_for_puuid(puuid) or puuid
-        # Verificar estado actual
-        tiempo_info = get_time_until_next_analysis(permission_key, scope="jugador")
-        
-        # Solo permitir forzar si hay tiempo restante y no está ya forzado
-        if not tiempo_info.get('puede_forzar', False):
+        if not is_ai_globally_enabled():
             return jsonify({
-                "error": "No se puede forzar",
-                "mensaje": "El análisis ya está disponible o ya fue forzado anteriormente.",
-                "disponible": tiempo_info.get('disponible', True),
-                "modo_forzado": tiempo_info.get('modo_forzado', False)
-            }), 400
-        
-        # Forzar habilitación
-        exito = force_enable_permission(permission_key, scope="jugador")
-        
-        if exito:
-            return jsonify({
-                "exito": True,
-                "mensaje": "Análisis habilitado manualmente. Puedes generar un nuevo análisis ahora.",
-                "nota": "El próximo análisis contará como 'forzado' y tendrá cooldown de 24h."
-            }), 200
-        else:
-            return jsonify({
-                "error": "Error al habilitar",
-                "mensaje": "No se pudo habilitar el análisis. Intenta nuevamente."
-            }), 500
+                "error": "IA deshabilitada",
+                "mensaje": "El uso de análisis con IA está deshabilitado globalmente.",
+            }), 503
+
+        return jsonify({
+            "error": "Gestión centralizada",
+            "mensaje": "Los permisos de IA solo pueden cambiarse desde el panel de administración.",
+        }), 403
             
     except Exception as e:
         print(f"[force_analysis_enable] Error: {e}")
@@ -392,6 +340,12 @@ def analizar_partida_en_detalle(match_id):
     Analiza una partida específica con Gemini AI usando match_id.
     """
     try:
+        if not is_ai_globally_enabled():
+            return jsonify({
+                "error": "IA deshabilitada",
+                "mensaje": "El uso de análisis con IA está deshabilitado globalmente.",
+            }), 503
+
         if not match_id:
             return jsonify({"error": "match_id no proporcionado"}), 400
 
@@ -400,7 +354,7 @@ def analizar_partida_en_detalle(match_id):
 
         match_found = None
         owner_puuid = requested_puuid
-        owner_permission_key = requested_player_name or (get_riot_id_for_puuid(requested_puuid) if requested_puuid else None)
+        owner_permission_key = get_riot_id_for_puuid(requested_puuid) if requested_puuid else None
         owner_name = requested_player_name
 
         # 1) Intentar búsqueda rápida en el PUUID indicado
@@ -445,9 +399,14 @@ def analizar_partida_en_detalle(match_id):
             return jsonify({"error": "Partida no encontrada"}), 404
 
         analysis_key = owner_permission_key or owner_puuid or requested_puuid or "global"
+        tiene_permiso, _, _, _ = check_player_permission(analysis_key, scope="partida")
+        if not tiene_permiso:
+            return jsonify({
+                "error": "Permiso denegado",
+                "mensaje": "El análisis de IA está deshabilitado para este jugador.",
+            }), 403
 
-        # Si ya existe análisis persistido en GitHub, devolverlo siempre (sin bloquear por permisos).
-        # Busca con clave actual y claves legacy para compatibilidad.
+        # Busca análisis guardados con la clave actual y las claves legacy.
         cache_keys = []
         for k in [analysis_key, owner_permission_key, owner_puuid, requested_puuid, "global"]:
             if k and k not in cache_keys:
@@ -481,14 +440,6 @@ def analizar_partida_en_detalle(match_id):
                 }
             }), 200
 
-        # Control de permiso manual: si no hay caché, solo generar si permitir_llamada=SI
-        tiene_permiso, permiso_sha, permiso_content, _ = check_player_permission(analysis_key, scope="partida")
-        if not tiene_permiso:
-            return jsonify({
-                "error": "Permiso denegado",
-                "mensaje": f"Análisis deshabilitado para esta partida. Activa permitir_llamada=SI en {get_permission_file_path(analysis_key, scope='partida')} para habilitar una consulta."
-            }), 403
-
         # Obtener timeline completo desde Riot API
         timeline_data = obtener_timeline_partida(match_id, RIOT_API_KEY)
         if not timeline_data:
@@ -521,10 +472,6 @@ def analizar_partida_en_detalle(match_id):
             "_metadata": result.get("_metadata", {}),
         }
         save_match_detail_analysis(match_id, analysis_key, analysis_doc)
-
-        # Consumir permiso tras una generación exitosa
-        es_forzado = permiso_content.get('modo_forzado', False) if permiso_content else False
-        block_player_permission(analysis_key, permiso_sha, force_mode=es_forzado, scope="partida")
 
         return jsonify({
             "origen": "nuevo",

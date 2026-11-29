@@ -26,7 +26,12 @@ except ImportError:
     print("[ai_service] Advertencia: Librería pydantic no disponible")
 
 from config.settings import GOOGLE_API_KEY, GEMINI_MODEL, GEMINI_MODELS
-from services.github_service import read_analysis, save_analysis, read_player_permission, save_player_permission
+from services.github_service import (
+    read_analysis,
+    save_analysis,
+    read_ai_global_config,
+    read_player_permission,
+)
 
 
 # Guardrails de tamaño de prompt para evitar excesos de tokens.
@@ -117,8 +122,7 @@ def _generate_with_model_fallback(client, contents, config=None):
 def check_player_permission(puuid, scope="jugador"):
     """
     Verifica si un jugador tiene permiso para usar el análisis de IA.
-    Si no existe el archivo, lo crea con permiso SI por defecto.
-    Auto-rehabilita después de 24h.
+    Si no existe el archivo, lo crea habilitado por defecto.
     
     Returns:
         tuple: (tiene_permiso, sha, contenido_completo, segundos_restantes)
@@ -126,32 +130,9 @@ def check_player_permission(puuid, scope="jugador"):
     return read_player_permission(puuid, scope=scope)
 
 
-
-def block_player_permission(puuid, sha=None, force_mode=False, scope="jugador"):
-    """
-    Bloquea el permiso de un jugador después de usar el análisis.
-    Registra el timestamp para rehabilitación automática después de 24h.
-    
-    Args:
-        puuid: ID del jugador
-        sha: SHA del archivo existente
-        force_mode: Si True, marca como modo forzado (permite saltarse el cooldown)
-    """
-    ahora = time.time()
-    
-    content = {
-        "permitir_llamada": "NO",
-        "razon": "Llamada consumida. Rehabilitar manualmente en GitHub (poner permitir_llamada=SI).",
-        "ultima_llamada": ahora,
-        "proxima_llamada_disponible": 0,
-        "modo_forzado": force_mode,
-        "ultima_modificacion": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    }
-    saved = save_player_permission(puuid, content, sha, scope=scope)
-    if not saved:
-        print(f"[block_player_permission] Error guardando permiso en NO para {puuid} (scope={scope})")
-    return saved
-
+def is_ai_globally_enabled():
+    enabled, _, _ = read_ai_global_config()
+    return enabled
 
 def get_time_until_next_analysis(puuid, scope="jugador"):
     """
@@ -168,11 +149,11 @@ def get_time_until_next_analysis(puuid, scope="jugador"):
 
     # Modo manual: solo SI/NO
     disponible = bool(tiene_permiso)
-    tiempo_restante_texto = "Disponible ahora" if disponible else "Deshabilitado (activar SI en GitHub)"
+    tiempo_restante_texto = "Disponible ahora" if disponible else "Deshabilitado desde el panel de administración"
     segundos_restantes = 0
     
     return {
-        "disponible": disponible or tiene_permiso,
+        "disponible": disponible,
         "segundos_restantes": int(segundos_restantes),
         "tiempo_restante_texto": tiempo_restante_texto,
         "ultima_llamada": ultima_llamada,
@@ -180,25 +161,6 @@ def get_time_until_next_analysis(puuid, scope="jugador"):
         "modo_forzado": modo_forzado,
         "puede_forzar": False
     }
-
-
-def force_enable_permission(puuid, scope="jugador"):
-    """
-    Fuerza el permiso a SI para saltarse el cooldown de 24h.
-    Esto permite análisis manual sin esperar.
-    
-    Returns:
-        bool: True si se habilitó correctamente
-    """
-    tiene_permiso, sha, content, _ = read_player_permission(puuid, scope=scope)
-    
-    content["permitir_llamada"] = "SI"
-    content["razon"] = "Habilitado manualmente (forzado)"
-    content["modo_forzado"] = True
-    content["ultima_modificacion"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-    
-    return save_player_permission(puuid, content, sha, scope=scope)
-
 
 
 def get_cached_analysis(player_key):

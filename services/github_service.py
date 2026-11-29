@@ -37,6 +37,31 @@ def get_github_headers():
     return headers
 
 
+def _read_json_config_file_from_github(file_path, timeout=30):
+    """Lee un JSON de configuración distinguiendo un 404 de errores de acceso."""
+    url = get_github_file_url(file_path, raw=False)
+    response = requests.get(url, headers=get_github_headers(), timeout=timeout)
+    if response.status_code == 404:
+        return None, None
+    if response.status_code != 200:
+        raise RuntimeError(
+            f"No se pudo leer {file_path} desde GitHub (HTTP {response.status_code})."
+        )
+
+    try:
+        file_data = response.json()
+        decoded_content = decode_github_content(file_data.get("content", ""))
+        if decoded_content is None:
+            raise ValueError("El contenido no se pudo decodificar.")
+        content = json.loads(decoded_content)
+        if not isinstance(content, dict):
+            raise ValueError("La configuración debe ser un objeto JSON.")
+    except (ValueError, TypeError, AttributeError) as e:
+        raise RuntimeError(f"El archivo {file_path} no contiene un JSON válido.") from e
+
+    return content, file_data.get("sha")
+
+
 def read_file_from_github(file_path, use_raw=True, timeout=30):
     """
     Lee un archivo desde GitHub.
@@ -970,6 +995,25 @@ def _get_permission_file_path(player_key, scope="jugador"):
     return f"config/permisos/{key}.json"
 
 
+def _is_legacy_automatic_disable(content):
+    reason = str(content.get("razon", "")).strip().lower()
+    return (
+        str(content.get("permitir_llamada", "")).strip().upper() == "NO"
+        and (
+            reason.startswith("deshabilitado por defecto")
+            or reason.startswith("llamada consumida")
+        )
+    )
+
+
+def _migrate_permission_to_default_enabled(player_key, content, sha, scope):
+    content["permitir_llamada"] = "SI"
+    content["razon"] = "Habilitado por defecto."
+    content["modo_forzado"] = False
+    content["ultima_modificacion"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    return save_player_permission(player_key, content, sha=sha, scope=scope)
+
+
 def get_permission_file_path(player_key, scope="jugador"):
     """Ruta pública del archivo de permisos para mostrar en mensajes/UI."""
     return _get_permission_file_path(player_key, scope=scope)
@@ -977,17 +1021,27 @@ def get_permission_file_path(player_key, scope="jugador"):
 
 def ensure_player_permission_file(player_key, scope="jugador"):
     """
-    Crea el archivo de permisos si no existe (NO por defecto), sin consumir llamada.
+    Crea permisos habilitados si no existen y migra los NO predeterminados.
     """
     file_path = _get_permission_file_path(player_key, scope=scope)
-    content, sha = read_file_from_github(file_path, use_raw=False)
+    content, sha = _read_json_config_file_from_github(file_path)
     if content and isinstance(content, dict):
+        if (
+            "permitir_llamada" not in content
+            or _is_legacy_automatic_disable(content)
+        ):
+            saved = _migrate_permission_to_default_enabled(
+                player_key, content, sha, scope
+            )
+            if not saved:
+                print(f"[ensure_player_permission_file] Error migrando permiso para {player_key} (scope={scope})")
+            return saved
         return True
 
     default_content = {
         "player_key": str(player_key),
-        "permitir_llamada": "NO",
-        "razon": "Deshabilitado por defecto. Habilitar manualmente en GitHub.",
+        "permitir_llamada": "SI",
+        "razon": "Habilitado por defecto.",
         "ultima_llamada": 0,
         "proxima_llamada_disponible": 0,
         "modo_forzado": False,
@@ -1015,34 +1069,39 @@ def ensure_permission_files_for_players(player_keys):
 def read_player_permission(player_key, scope="jugador"):
     """
     Lee el permiso de un jugador para usar análisis de IA.
-    Verifica automáticamente si han pasado 24h desde la última llamada
-    y rehabilita el permiso si es necesario.
+    Los jugadores nuevos quedan habilitados por defecto; los permisos manuales se respetan.
     
     Returns:
         tuple: (tiene_permiso, sha, contenido_completo, segundos_restantes)
     """
     file_path = _get_permission_file_path(player_key, scope=scope)
     # Forzar lectura por API para obtener SHA y poder actualizar luego correctamente.
-    content, sha = read_file_from_github(file_path, use_raw=False)
+    content, sha = _read_json_config_file_from_github(file_path)
     
-    # Si no existe, crear con valores por defecto (deshabilitado por defecto)
+    # Los permisos nuevos quedan habilitados por defecto.
     if not content or not isinstance(content, dict):
         default_content = {
-            "permitir_llamada": "NO",
-            "razon": "Deshabilitado por defecto. Habilitar manualmente en GitHub.",
+            "permitir_llamada": "SI",
+            "razon": "Habilitado por defecto.",
             "ultima_llamada": 0,
             "proxima_llamada_disponible": 0,
             "modo_forzado": False,
             "ultima_modificacion": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         }
-        save_player_permission(player_key, default_content, scope=scope)
-        return False, None, default_content, 0
+        saved = save_player_permission(player_key, default_content, scope=scope)
+        if not saved:
+            print(f"[read_player_permission] Error guardando permiso inicial para {player_key} (scope={scope})")
+        return True, None, default_content, 0
 
-    # Modo de permiso manual: no auto-rehabilitar por tiempo.
+    if "permitir_llamada" not in content or _is_legacy_automatic_disable(content):
+        saved = _migrate_permission_to_default_enabled(player_key, content, sha, scope)
+        if not saved:
+            print(f"[read_player_permission] Error migrando permiso para {player_key} (scope={scope})")
+
     ultima_llamada = content.get("ultima_llamada", 0)
     proxima_disponible = content.get("proxima_llamada_disponible", 0)
     modo_forzado = content.get("modo_forzado", False)
-    permitir = str(content.get("permitir_llamada", "NO")).strip().upper() == "SI"
+    permitir = str(content.get("permitir_llamada", "SI")).strip().upper() == "SI"
 
     # Modo manual: el estado depende de permitir_llamada (SI/NO), no de tiempos.
     segundos_restantes = 0
@@ -1127,6 +1186,39 @@ def save_stats_reload_config(content, sha=None):
     """Guarda la configuración de recarga forzada de estadísticas."""
     file_path = "config/stats_reload.json"
     return write_file_to_github(file_path, content, message="Actualizar config de recarga", sha=sha)
+
+
+def read_ai_global_config():
+    """Lee la habilitación global de IA; si falta el ajuste, queda activa."""
+    file_path = "config/ai_settings.json"
+    content, sha = _read_json_config_file_from_github(file_path)
+
+    if content is not None:
+        enabled = str(content.get("permitir_ia", "SI")).strip().upper() == "SI"
+        return enabled, sha, content
+
+    default_content = {
+        "permitir_ia": "SI",
+        "razon": "Habilitada por defecto.",
+        "ultima_modificacion": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    }
+    return True, None, default_content
+
+
+def save_ai_global_config(content, sha=None):
+    """Guarda el interruptor global de uso de IA."""
+    file_path = "config/ai_settings.json"
+    content["permitir_ia"] = (
+        "SI" if str(content.get("permitir_ia", "NO")).strip().upper() == "SI" else "NO"
+    )
+    content.setdefault("razon", "")
+    content["ultima_modificacion"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    return write_file_to_github(
+        file_path,
+        content,
+        message="Actualizar habilitación global de IA",
+        sha=sha,
+    )
 
 
 def read_stats_index():

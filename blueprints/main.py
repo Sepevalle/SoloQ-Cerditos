@@ -22,6 +22,8 @@ from services.github_service import (
     ensure_permission_files_for_players,
     read_stats_reload_config,
     save_stats_reload_config,
+    read_ai_global_config,
+    save_ai_global_config,
 )
 from services.stats_service import get_top_champions_for_player
 from services.match_service import get_player_match_history, calculate_streaks
@@ -390,6 +392,28 @@ def configops():
                     status_message = "No se pudo guardar config stats_reload."
                     status_kind = "danger"
 
+            elif action == 'save_ai_global':
+                permitir_ia = "SI" if request.form.get("permitir_ia") == "SI" else "NO"
+                razon = (request.form.get("razon_ia") or "").strip()
+                _, ai_sha, ai_content = read_ai_global_config()
+                ai_content["permitir_ia"] = permitir_ia
+                ai_content["razon"] = razon or (
+                    "Habilitado manualmente desde /configops."
+                    if permitir_ia == "SI"
+                    else "Deshabilitado manualmente desde /configops."
+                )
+                ok = save_ai_global_config(ai_content, sha=ai_sha)
+                if ok:
+                    status_message = (
+                        "Uso global de IA habilitado."
+                        if permitir_ia == "SI"
+                        else "Uso global de IA deshabilitado."
+                    )
+                    status_kind = "success"
+                else:
+                    status_message = "No se pudo guardar la configuración global de IA."
+                    status_kind = "danger"
+
         rows = []
         for riot_id, display_name, puuid in players:
             player_key = riot_id
@@ -409,6 +433,7 @@ def configops():
             })
 
         forzar_recarga, _reload_sha, reload_content = read_stats_reload_config()
+        ia_global_habilitada, _, ai_config = read_ai_global_config()
 
         return render_template(
             'configops.html',
@@ -418,6 +443,8 @@ def configops():
             status_message=status_message,
             status_kind=status_kind,
             csrf_token=auth_data["csrf_token"],
+            ia_global_habilitada=ia_global_habilitada,
+            razon_ia_global=ai_config.get("razon", ""),
             ddragon_version=settings.DDRAGON_VERSION,
             has_player_data=True,
         )
