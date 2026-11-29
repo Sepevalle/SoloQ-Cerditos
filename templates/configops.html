@@ -9,6 +9,7 @@
     .ops-card { border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 0.75rem; background: #fff; }
     .tiny-note { font-size: 0.85rem; color: #6c757d; }
     .code-path { font-size: 0.78rem; }
+    .permission-table { min-width: 900px; }
 </style>
 {% endblock %}
 
@@ -16,9 +17,14 @@
 <div class="container mt-5 pt-5">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h1 class="mb-0">Config Operativa</h1>
-            <div class="tiny-note">Ruta privada: <code>/configops</code> (sin enlace en menus).</div>
+            <h1 class="mb-0">Gestión de permisos IA</h1>
+            <div class="tiny-note">Habilita o deshabilita el análisis de jugador y de partida por separado.</div>
         </div>
+        <form method="post">
+            <input type="hidden" name="action" value="admin_logout">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
+        </form>
     </div>
 
     {% if status_message %}
@@ -30,6 +36,7 @@
             <h5 class="mb-3">Stats Globales</h5>
             <form method="post" class="row g-3 align-items-end mb-3">
                 <input type="hidden" name="action" value="save_stats_reload">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <div class="col-12 col-md-3">
                     <label class="form-label">forzar_recarga</label>
                     <select name="forzar_recarga" class="form-select">
@@ -57,9 +64,16 @@
 
     <div class="card ops-card">
         <div class="card-body">
-            <h5 class="mb-3">Permisos de Analisis IA</h5>
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+                <div>
+                    <h5 class="mb-1">Permisos de análisis IA</h5>
+                    <div class="tiny-note">Un análisis nuevo consume el permiso correspondiente. Para permitir otro, vuelve a cambiarlo a SI.</div>
+                </div>
+                <input id="player-search" type="search" class="form-control form-control-sm"
+                       placeholder="Buscar jugador o Riot ID" aria-label="Buscar jugador" style="max-width: 320px;">
+            </div>
             <div class="table-responsive">
-                <table class="table table-sm align-middle">
+                <table class="table table-sm align-middle permission-table">
                     <thead>
                         <tr>
                             <th>Jugador</th>
@@ -68,14 +82,15 @@
                             <th>Permiso Analisis Partida</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="permission-rows">
                         {% for p in players %}
-                        <tr>
+                        <tr data-player="{{ (p.display_name or '') ~ ' ' ~ p.riot_id }}">
                             <td>{{ p.display_name or "-" }}</td>
                             <td><code>{{ p.riot_id }}</code></td>
                             <td>
                                 <form method="post" class="row g-2">
                                     <input type="hidden" name="action" value="save_permission">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                     <input type="hidden" name="scope" value="jugador">
                                     <input type="hidden" name="player_key" value="{{ p.player_key }}">
                                     <div class="col-12 col-lg-3">
@@ -96,6 +111,7 @@
                             <td>
                                 <form method="post" class="row g-2">
                                     <input type="hidden" name="action" value="save_permission">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                                     <input type="hidden" name="scope" value="partida">
                                     <input type="hidden" name="player_key" value="{{ p.player_key }}">
                                     <div class="col-12 col-lg-3">
@@ -118,6 +134,7 @@
                     </tbody>
                 </table>
             </div>
+            <div id="no-player-results" class="tiny-note mt-2" style="display:none;">No se encontraron jugadores.</div>
         </div>
     </div>
 </div>
@@ -126,6 +143,22 @@
 {% block extra_scripts %}
 <script>
 (() => {
+    const search = document.getElementById("player-search");
+    const rows = Array.from(document.querySelectorAll("#permission-rows tr"));
+    const noResults = document.getElementById("no-player-results");
+    if (search && noResults) {
+        search.addEventListener("input", () => {
+            const query = search.value.trim().toLocaleLowerCase();
+            let visibleRows = 0;
+            rows.forEach((row) => {
+                const matches = row.dataset.player.toLocaleLowerCase().includes(query);
+                row.hidden = !matches;
+                if (matches) visibleRows += 1;
+            });
+            noResults.style.display = visibleRows ? "none" : "block";
+        });
+    }
+
     const btn = document.getElementById("btnRefreshStatsNow");
     const out = document.getElementById("refreshStatsResult");
     if (!btn || !out) return;

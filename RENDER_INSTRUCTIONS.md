@@ -15,6 +15,8 @@ persistentes de esta aplicación se guardan en GitHub, no en el disco de Render.
 - Start command: `gunicorn app:app --bind 0.0.0.0:$PORT --workers 1 --threads 4`
 - Health check path: `/healthz`
 - Variables obligatorias: `RIOT_API_KEY`, `GITHUB_TOKEN` y `SECRET_KEY`.
+- Define también `ADMIN_TOKEN` para acceder al panel de gestión de permisos IA
+  en `/configops`.
 - Mantén `PRECOMPUTE_ENABLED=0` (valor por defecto). Evita commits masivos de
   HTML que no añaden frescura a los datos.
 

@@ -1,5 +1,8 @@
-from flask import Blueprint, abort, render_template, request, Response
+from flask import Blueprint, abort, redirect, render_template, request, Response, session, url_for
 from datetime import datetime, timezone, timedelta
+import hmac
+import os
+import secrets
 import time
 import threading
 import config.settings as settings
@@ -255,6 +258,48 @@ def configops():
     - Permisos de analisis IA por jugador (scope jugador / partida)
     - Config de recarga forzada de estadisticas
     """
+    if (
+        not settings.ADMIN_TOKEN
+        or not settings.SECRET_KEY
+        or os.environ.get("SECRET_KEY") != settings.SECRET_KEY
+    ):
+        return render_template(
+            'configops_login.html',
+            setup_required=True,
+        ), 503
+
+    action = (request.form.get('action') or '').strip() if request.method == 'POST' else ''
+    if request.method == 'POST' and action == 'admin_login':
+        submitted_token = (request.form.get('admin_token') or '').encode('utf-8')
+        expected_token = settings.ADMIN_TOKEN.encode('utf-8')
+        if hmac.compare_digest(submitted_token, expected_token):
+            session.clear()
+            session['configops_authenticated'] = True
+            session['configops_csrf_token'] = secrets.token_urlsafe(32)
+            session.permanent = True
+            return redirect(url_for('main.configops'))
+
+        return render_template(
+            'configops_login.html',
+            login_error="Token incorrecto. Comprueba ADMIN_TOKEN.",
+        ), 401
+
+    if session.get('configops_authenticated') is not True:
+        return render_template('configops_login.html')
+
+    if request.method == 'POST':
+        expected_csrf = session.get('configops_csrf_token', '')
+        submitted_csrf = request.form.get('csrf_token', '')
+        if not expected_csrf or not hmac.compare_digest(
+            submitted_csrf.encode('utf-8'),
+            expected_csrf.encode('utf-8'),
+        ):
+            abort(400, description="Token de seguridad inválido.")
+
+        if action == 'admin_logout':
+            session.clear()
+            return redirect(url_for('main.configops'))
+
     status_message = None
     status_kind = "info"
 
@@ -264,8 +309,6 @@ def configops():
         ensure_permission_files_for_players(player_keys)
 
         if request.method == 'POST':
-            action = (request.form.get('action') or '').strip()
-
             if action == 'save_permission':
                 player_key = (request.form.get('player_key') or '').strip()
                 scope = (request.form.get('scope') or 'jugador').strip().lower()
@@ -338,6 +381,7 @@ def configops():
             razon_reload=(reload_content or {}).get("razon", ""),
             status_message=status_message,
             status_kind=status_kind,
+            csrf_token=session['configops_csrf_token'],
             ddragon_version=settings.DDRAGON_VERSION,
             has_player_data=True,
         )

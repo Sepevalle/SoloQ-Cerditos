@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Acceso a Gestión IA{% endblock %}
+
+{% block content %}
+<div class="container mt-5 pt-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-7 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h3 mb-3">Gestión de permisos IA</h1>
+                    {% if setup_required %}
+                    <div class="alert alert-danger mb-0">
+                        El panel no está configurado. Define las variables de entorno
+                        <code>ADMIN_TOKEN</code> y <code>SECRET_KEY</code> para habilitarlo.
+                    </div>
+                    {% else %}
+                    <p class="text-muted">Introduce el token de administración para continuar.</p>
+                    {% if login_error %}
+                    <div class="alert alert-danger" role="alert">{{ login_error }}</div>
+                    {% endif %}
+                    <form method="post">
+                        <input type="hidden" name="action" value="admin_login">
+                        <label for="admin-token" class="form-label">Token de administración</label>
+                        <input id="admin-token" name="admin_token" type="password" class="form-control mb-3"
+                               autocomplete="current-password" required autofocus>
+                        <button type="submit" class="btn btn-primary w-100">Entrar</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

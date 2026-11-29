@@ -14,6 +14,7 @@ RIOT_API_KEY = os.environ.get("RIOT_API_KEY")
 RIOT_API_KEY_2 = os.environ.get("RIOT_API_KEY_2", RIOT_API_KEY)
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY")
+ADMIN_TOKEN = os.environ.get("ADMIN_TOKEN")
 
 if not RIOT_API_KEY:
     print("Error: RIOT_API_KEY no está configurada en las variables de entorno.")
@@ -171,9 +172,8 @@ RANK_ORDER = {
 # ============================================================================
 
 GEMINI_MODELS = [
-    "gemini-3-flash-preview",
-    "gemini-2.5-flash",
-    "gemini-2.5-flash-lite",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
 ]
 GEMINI_MODEL = GEMINI_MODELS[0]
 

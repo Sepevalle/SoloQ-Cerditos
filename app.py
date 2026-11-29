@@ -9,7 +9,7 @@ import os
 import sys
 import threading
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 from flask import Flask
 
@@ -67,6 +67,12 @@ def create_app():
     """
     app = Flask(__name__)
     app.secret_key = SECRET_KEY
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE='Lax',
+        SESSION_COOKIE_SECURE=not DEBUG,
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+    )
     
     # Inyectar 'str' en el contexto de Jinja2
     @app.context_processor
