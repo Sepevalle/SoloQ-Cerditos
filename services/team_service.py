@@ -104,9 +104,14 @@ def build_team_dashboard():
     """Construye el dataset de la pestana de equipo."""
     config = get_team_config()
     players = config.get("players", [])
+    valid_starter_puuids = {
+        player["puuid"]
+        for player in config.get("starters", [])
+        if player.get("puuid")
+    }
     complete_roster = [p for p in players if p.get("puuid")]
 
-    if len(complete_roster) < 5:
+    if len(valid_starter_puuids) < 5:
         return {
             "config": config,
             "summary": _empty_summary(),
@@ -115,7 +120,7 @@ def build_team_dashboard():
             "queue_stats": [],
             "recent_form": [],
             "champion_compositions": [],
-            "valid_roster_count": len(complete_roster),
+            "valid_roster_count": len(valid_starter_puuids),
             "missing_roster": True,
         }
 
@@ -143,7 +148,7 @@ def build_team_dashboard():
         "objective_profile": _build_objective_profile(team_matches),
         "recent_trends": _build_recent_trends(team_matches),
         "insights": _build_team_insights(team_matches),
-        "valid_roster_count": len(complete_roster),
+        "valid_roster_count": len(valid_starter_puuids),
         "missing_roster": False,
     }
 
@@ -255,10 +260,12 @@ def _prefer_github_storage():
 
 
 def _get_known_puuids():
+    puuids = get_all_puuids()
+    if puuids:
+        return puuids
+
     local_puuids = _read_json_file("puuids.json")
-    if isinstance(local_puuids, dict) and local_puuids:
-        return local_puuids
-    return get_all_puuids()
+    return local_puuids if isinstance(local_puuids, dict) else {}
 
 
 def _get_display_name(riot_id):
