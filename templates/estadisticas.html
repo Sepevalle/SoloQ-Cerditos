@@ -176,8 +176,9 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='redesign.css') }}">
 </head>
-<body>
+<body class="dark-mode">
 
 <audio id="backgroundAudio" loop>
     <source src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/backgroundMusic.mp3" type="audio/mpeg">
@@ -518,12 +519,12 @@
         const savedDarkMode = localStorage.getItem('darkMode');
         const shouldBeDark = savedDarkMode !== null
             ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
-            : localStorage.getItem('theme') === 'dark';
+            : true;
+        body.classList.toggle('dark-mode', shouldBeDark);
         localStorage.setItem('darkMode', shouldBeDark ? 'enabled' : 'disabled');
         localStorage.setItem('theme', shouldBeDark ? 'dark' : 'light');
 
         if (shouldBeDark) {
-            body.classList.add('dark-mode');
             toggleModeBtn.textContent = 'Modo Claro';
         } else {
             toggleModeBtn.textContent = 'Modo Oscuro';

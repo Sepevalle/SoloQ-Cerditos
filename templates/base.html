@@ -277,10 +277,11 @@
         }
         {% block extra_styles %}{% endblock %}
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='redesign.css') }}">
     {% block extra_head %}{% endblock %}
 </head>
 
-<body>
+<body class="dark-mode">
 <div id="loading-screen">
     <img src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/refs/heads/main/banners/Pantalla_de_carga.png" alt="Cargando...">
 </div>
@@ -409,9 +410,9 @@
         const savedDarkMode = localStorage.getItem('darkMode');
         const isDarkMode = savedDarkMode !== null
             ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
-            : localStorage.getItem('theme') === 'dark';
+            : true;
+        body.classList.toggle('dark-mode', isDarkMode);
         if (isDarkMode) {
-            body.classList.add('dark-mode');
             toggleModeButton.textContent = 'Modo Claro';
         } else {
             toggleModeButton.textContent = 'Modo Oscuro';

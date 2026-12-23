@@ -625,9 +625,10 @@
         }
         /* --- FIN: Animación para desplegar detalles de partida --- */
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='redesign.css') }}">
 </head>
 
-<body>
+<body class="dark-mode">
 
 <img id="left-banner" class="lateral-img left-img" src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/bannerlateral/1.jpg" alt="Lateral izquierda">
 <img id="right-banner" class="lateral-img right-img" src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/bannerlateral/1.jpg" alt="Lateral derecha">
@@ -1780,9 +1781,9 @@
         const savedDarkMode = localStorage.getItem('darkMode');
         const isDarkMode = savedDarkMode !== null
             ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
-            : localStorage.getItem('theme') === 'dark';
+            : true;
+        body.classList.toggle('dark-mode', isDarkMode);
         if (isDarkMode) {
-            body.classList.add('dark-mode');
             toggleModeBtn.textContent = 'Modo Claro';
         } else {
             toggleModeBtn.textContent = 'Modo Oscuro';

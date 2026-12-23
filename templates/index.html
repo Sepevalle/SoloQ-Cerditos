@@ -557,10 +557,11 @@
         }
 
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='redesign.css') }}">
 
 </head>
 
-<body>
+<body class="dark-mode">
 
 <div id="main-content">
 
@@ -916,9 +917,9 @@
         const savedDarkMode = localStorage.getItem('darkMode');
         const isDarkMode = savedDarkMode !== null
             ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
-            : localStorage.getItem('theme') === 'dark';
+            : true;
+        body.classList.toggle('dark-mode', isDarkMode);
         if (isDarkMode) {
-            body.classList.add('dark-mode');
             toggleModeButton.textContent = 'Modo Claro';
         } else {
             toggleModeButton.textContent = 'Modo Oscuro';

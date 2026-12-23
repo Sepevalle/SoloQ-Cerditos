@@ -1,0 +1,651 @@
+:root {
+    color-scheme: dark;
+    --app-bg: #080d14;
+    --surface-1: #101823;
+    --surface-2: #151f2c;
+    --surface-3: #1b2837;
+    --border: rgba(159, 181, 205, .14);
+    --text: #e8eef5;
+    --text-muted: #9aaabd;
+    --accent: #55e0d0;
+    --accent-strong: #20bbaa;
+    --gold: #e4bd70;
+    --positive: #71d5a2;
+    --negative: #ff8290;
+    --shadow: 0 18px 48px rgba(0, 0, 0, .24);
+}
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 12% 0%, rgba(35, 86, 100, .18), transparent 34rem),
+        var(--app-bg) !important;
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    letter-spacing: .005em;
+    transition: background-color .25s ease, color .25s ease;
+}
+
+body:not(.dark-mode) {
+    color-scheme: light;
+    --app-bg: #f3f6fa;
+    --surface-1: #fff;
+    --surface-2: #f7f9fc;
+    --surface-3: #edf2f7;
+    --border: rgba(30, 50, 70, .12);
+    --text: #172433;
+    --text-muted: #65768a;
+    --accent: #087f82;
+    --accent-strong: #06676a;
+    --gold: #95691b;
+    --positive: #16845b;
+    --negative: #c43d4b;
+    --shadow: 0 16px 42px rgba(25, 45, 70, .08);
+    background: var(--app-bg) !important;
+}
+
+body,
+body:not(.dark-mode) {
+    color: var(--text);
+}
+
+a {
+    color: var(--accent);
+    text-decoration-color: transparent;
+    text-underline-offset: .18em;
+    transition: color .18s ease, text-decoration-color .18s ease;
+}
+
+a:hover {
+    color: var(--accent-strong);
+    text-decoration-color: currentColor;
+}
+
+body.dark-mode a {
+    color: var(--accent);
+}
+
+body.dark-mode a:hover {
+    color: var(--accent-strong);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text);
+    font-weight: 750;
+    letter-spacing: -.025em;
+}
+
+.text-muted,
+.small-text-stats,
+.live-game-meta {
+    color: var(--text-muted) !important;
+}
+
+.navbar.fixed-top {
+    min-height: 66px;
+    padding: .55rem clamp(.8rem, 2.5vw, 2rem);
+    border-bottom: 1px solid var(--border);
+    background: rgba(13, 20, 29, .88) !important;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, .12);
+    backdrop-filter: blur(18px);
+}
+
+body:not(.dark-mode) .navbar.fixed-top {
+    background: rgba(255, 255, 255, .9) !important;
+    box-shadow: 0 8px 30px rgba(20, 40, 60, .06);
+}
+
+.navbar .navbar-brand,
+.navbar .nav-link {
+    color: var(--text) !important;
+}
+
+.navbar .navbar-brand {
+    font-weight: 760;
+    letter-spacing: -.02em;
+}
+
+.navbar .navbar-brand img {
+    border-radius: 8px;
+    box-shadow: 0 0 0 1px var(--border);
+}
+
+.navbar .nav-link {
+    padding: .55rem .85rem;
+    border-radius: 9px;
+    color: var(--text-muted) !important;
+    font-weight: 600;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    color: var(--accent) !important;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.navbar .navbar-toggler {
+    border-color: var(--border);
+}
+
+.navbar .navbar-toggler-icon {
+    filter: invert(1) grayscale(1) brightness(1.7);
+}
+
+body:not(.dark-mode) .navbar .navbar-toggler-icon {
+    filter: none;
+}
+
+#toggle-mode,
+#toggleAudio {
+    min-height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 650;
+}
+
+#toggle-mode:hover,
+#toggleAudio:hover {
+    border-color: color-mix(in srgb, var(--accent) 60%, var(--border));
+    background: var(--surface-3);
+}
+
+#volumeSlider {
+    accent-color: var(--accent);
+}
+
+button,
+.btn {
+    border-radius: 10px;
+    font-weight: 620;
+    transition: transform .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.btn-primary {
+    --bs-btn-bg: #087f82;
+    --bs-btn-border-color: #087f82;
+    --bs-btn-hover-bg: #06676a;
+    --bs-btn-hover-border-color: #06676a;
+    --bs-btn-active-bg: #05575a;
+    --bs-btn-active-border-color: #05575a;
+    --bs-btn-color: #f5ffff;
+}
+
+.dark-mode .btn-secondary,
+.dark-mode .btn-outline-secondary {
+    --bs-btn-color: var(--text);
+    --bs-btn-bg: var(--surface-2);
+    --bs-btn-border-color: var(--border);
+    --bs-btn-hover-color: var(--text);
+    --bs-btn-hover-bg: var(--surface-3);
+    --bs-btn-hover-border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+}
+
+.form-control,
+.form-select {
+    min-height: 42px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background-color: var(--surface-1);
+    color: var(--text);
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--accent);
+    background-color: var(--surface-1);
+    color: var(--text);
+    box-shadow: 0 0 0 .22rem color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+body.dark-mode .form-control,
+body.dark-mode .form-select {
+    border-color: var(--border) !important;
+    background-color: var(--surface-1) !important;
+    color: var(--text) !important;
+}
+
+.card,
+.team-section,
+.metric-card,
+.insight-card,
+.detail-card,
+.roster-slot,
+.team-board,
+.ban-chip {
+    border: 1px solid var(--border) !important;
+    border-radius: 16px;
+    background: var(--surface-1) !important;
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+body.dark-mode .card,
+body.dark-mode .table {
+    border-color: var(--border) !important;
+    background-color: var(--surface-1) !important;
+    color: var(--text) !important;
+}
+
+.card-header {
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2) !important;
+    color: var(--text);
+}
+
+.card-body {
+    color: var(--text);
+}
+
+.alert {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.table-responsive,
+.player-table-scroll {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-1);
+    box-shadow: var(--shadow);
+}
+
+.table {
+    --bs-table-color: var(--text);
+    --bs-table-bg: var(--surface-1);
+    --bs-table-border-color: var(--border);
+    --bs-table-striped-bg: var(--surface-2);
+    --bs-table-striped-color: var(--text);
+    --bs-table-hover-bg: var(--surface-3);
+    --bs-table-hover-color: var(--text);
+    margin-bottom: 0;
+    color: var(--text);
+}
+
+.table > :not(caption) > * > * {
+    border-bottom-color: var(--border);
+    color: var(--text);
+}
+
+.table thead th {
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-size: .76rem;
+    font-weight: 750;
+    letter-spacing: .055em;
+    text-transform: uppercase;
+}
+
+body.dark-mode .table thead th {
+    background: var(--surface-2) !important;
+    color: var(--text-muted) !important;
+}
+
+body.dark-mode .table tbody td {
+    border-color: var(--border) !important;
+    color: var(--text);
+}
+
+.table-striped > tbody > tr:nth-of-type(odd) > *,
+.table-hover > tbody > tr:hover > * {
+    --bs-table-bg-type: var(--surface-2);
+    color: var(--text);
+}
+
+.player-table-scroll {
+    max-height: min(72vh, 900px);
+    scrollbar-color: var(--surface-3) var(--surface-1);
+}
+
+body.dark-mode .player-table-scroll {
+    border-color: var(--border);
+    background: var(--surface-1) !important;
+    color: var(--text);
+}
+
+.player-table-scroll .table {
+    min-width: 1150px;
+}
+
+.player-table-scroll th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.sticky-position,
+.sticky-player {
+    background: var(--surface-1) !important;
+}
+
+.live-games-panel {
+    margin: 1.25rem 0 1.5rem;
+    padding: clamp(1rem, 2vw, 1.5rem);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: linear-gradient(135deg, var(--surface-1), var(--surface-2));
+    box-shadow: var(--shadow);
+}
+
+.live-game-card {
+    display: block;
+    height: 100%;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.live-game-card:hover {
+    border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+    background: var(--surface-3);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.live-player-chip {
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface-3);
+    color: var(--text);
+}
+
+.banner-img {
+    max-height: 390px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+}
+
+#lastUpdated,
+.stats-updated {
+    color: var(--text-muted);
+}
+
+.profile-header {
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: linear-gradient(135deg, var(--surface-1), var(--surface-2));
+    box-shadow: var(--shadow);
+}
+
+.profile-header img {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.rank-card {
+    overflow: hidden;
+    border: 1px solid var(--border) !important;
+    border-radius: 16px !important;
+    background: var(--surface-1) !important;
+    color: var(--text);
+    box-shadow: var(--shadow);
+}
+
+.rank-card .card-header {
+    background: var(--surface-2) !important;
+    color: var(--accent) !important;
+}
+
+.team-hero,
+.team-logo-panel,
+.team-logo-placeholder,
+.team-section,
+.metric-card,
+.roster-slot,
+.insight-card,
+.detail-card {
+    background-color: var(--surface-1) !important;
+    color: var(--text);
+    border-color: var(--border) !important;
+}
+
+.team-badge,
+.team-tabs .nav-link.active {
+    background: var(--surface-3) !important;
+    color: var(--accent) !important;
+}
+
+.team-kicker,
+.team-subtitle,
+.status-label,
+.metric-label,
+.metric-note,
+.roster-role,
+.detail-label {
+    color: var(--text-muted) !important;
+}
+
+.team-status-panel,
+.status-row,
+.team-tabs {
+    border-color: var(--border) !important;
+}
+
+.team-board.blue .team-title {
+    background: rgba(61, 142, 214, .18) !important;
+    color: #a9d8ff !important;
+}
+
+.team-board.red .team-title {
+    background: rgba(215, 83, 95, .18) !important;
+    color: #ffb5bd !important;
+}
+
+.participant-row {
+    border-color: var(--border) !important;
+}
+
+.team-title,
+.team-page .team-title {
+    color: var(--text);
+}
+
+.nav-tabs {
+    border-color: var(--border);
+}
+
+.nav-tabs .nav-link {
+    color: var(--text-muted);
+}
+
+.nav-tabs .nav-link.active {
+    border-color: var(--border) var(--border) var(--surface-1);
+    background: var(--surface-1);
+    color: var(--accent);
+}
+
+.stats-updated {
+    border-color: var(--border);
+    background: var(--surface-2);
+}
+
+.stats-updated.is-stale {
+    border-color: rgba(228, 189, 112, .45);
+    background: color-mix(in srgb, var(--gold) 12%, var(--surface-1));
+    color: var(--gold) !important;
+}
+
+.dark-mode .match-summary-card,
+.dark-mode .gemini-card,
+.dark-mode .player-row,
+.dark-mode .gemini-block {
+    border-color: var(--border);
+    background: var(--surface-1);
+    color: var(--text);
+}
+
+.dark-mode .player-row.is-main-player {
+    border-color: rgba(228, 189, 112, .7);
+    background: color-mix(in srgb, var(--gold) 15%, var(--surface-1));
+}
+
+.dark-mode .team-panel.blue {
+    background: rgba(55, 126, 191, .12);
+}
+
+.dark-mode .team-panel.red {
+    background: rgba(185, 67, 82, .12);
+}
+
+.dark-mode .team-title.blue {
+    color: #a9d8ff;
+}
+
+.dark-mode .team-title.red {
+    color: #ffb5bd;
+}
+
+.dark-mode .item-empty {
+    background: var(--surface-3);
+}
+
+.dark-mode .ops-dashboard .ops-card,
+.dark-mode .ops-player-card,
+.dark-mode .ops-access-card {
+    border-color: var(--border);
+    background: var(--surface-1);
+    color: var(--text);
+}
+
+.dark-mode .ops-scope-card,
+.dark-mode .ops-global-control,
+.dark-mode .ops-global-control.is-disabled {
+    border-color: var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+}
+
+.dark-mode .ops-dashboard .ops-muted,
+.dark-mode .ops-dashboard .ops-stat-label,
+.dark-mode .ops-riot-id,
+.dark-mode .ops-path summary,
+.dark-mode .ops-path code,
+.dark-mode .ops-access-muted {
+    color: var(--text-muted);
+}
+
+.dark-mode .ops-dashboard .form-label {
+    color: var(--text-muted);
+}
+
+.modal-content,
+.dropdown-menu,
+.list-group-item {
+    border-color: var(--border);
+    background: var(--surface-1);
+    color: var(--text);
+}
+
+.list-group-item {
+    border-color: var(--border);
+}
+
+.form-check-input:checked {
+    border-color: var(--accent-strong);
+    background-color: var(--accent-strong);
+}
+
+.win-rate-alto,
+.lp-gain,
+.lp-change-positive {
+    color: var(--positive) !important;
+}
+
+.win-rate-bajo,
+.lp-loss,
+.lp-change-negative {
+    color: var(--negative) !important;
+}
+
+.peak-elo {
+    color: var(--gold) !important;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+::selection {
+    background: color-mix(in srgb, var(--accent) 35%, transparent);
+    color: var(--text);
+}
+
+@media (max-width: 991.98px) {
+    .navbar-collapse {
+        padding: .65rem 0 .25rem;
+    }
+
+    .navbar .nav-link {
+        margin: .1rem 0;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .banner-img {
+        max-height: 240px;
+        margin-top: 20px;
+        object-fit: cover;
+    }
+
+    .team-hero {
+        grid-template-columns: minmax(0, 1fr) !important;
+        padding: 16px !important;
+    }
+
+    .team-status-panel {
+        border-left: 0 !important;
+        border-top: 1px solid var(--border);
+        padding: 14px 0 0 !important;
+    }
+
+    .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+
+    .insight-grid,
+    .detail-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .metric-grid,
+    .insight-grid,
+    .detail-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
+    .stats-updated {
+        font-size: .78rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

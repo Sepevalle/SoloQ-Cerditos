@@ -126,8 +126,9 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="{{ url_for('static', filename='redesign.css') }}">
 </head>
-<body>
+<body class="dark-mode">
 <nav class="navbar navbar-expand-lg navbar-light bg-light fixed-top">
     <div class="container-fluid">
         <a class="navbar-brand" href="{{ url_for('main.index') }}">
@@ -221,10 +222,8 @@
         const savedDarkMode = localStorage.getItem('darkMode');
         const isDarkMode = savedDarkMode !== null
             ? savedDarkMode === 'enabled' || savedDarkMode === 'true'
-            : localStorage.getItem('theme') === 'dark';
-        if (isDarkMode) {
-            body.classList.add('dark-mode');
-        }
+            : true;
+        body.classList.toggle('dark-mode', isDarkMode);
         toggleButton.textContent = isDarkMode ? 'Modo Claro' : 'Modo Oscuro';
         localStorage.setItem('darkMode', isDarkMode ? 'enabled' : 'disabled');
         localStorage.setItem('theme', isDarkMode ? 'dark' : 'light');
