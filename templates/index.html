@@ -803,7 +803,7 @@
                         <a href="https://www.op.gg/summoners/euw/{{ jugador.game_name | replace('#', '-') | urlencode }}" target="_blank" rel="noopener noreferrer" class="link-estado" id="estado-{{ jugador.puuid }}" data-opgg-url="https://www.op.gg/summoners/euw/{{ jugador.game_name | replace('#', '-') | urlencode }}">
                             {% if jugador.en_partida %}
                                 <span class="estado-en-partida">In Game</span>
-                                <img src="http://ddragon.leagueoflegends.com/cdn/{{ ddragon_version }}/img/champion/{{ jugador.nombre_campeon }}.png" 
+                                <img src="https://ddragon.leagueoflegends.com/cdn/{{ ddragon_version }}/img/champion/{{ jugador.nombre_campeon }}.png"
                                      alt="{{ jugador.nombre_campeon }}" 
                                      class="champion-ingame" 
                                      id="champion-{{ jugador.puuid }}"

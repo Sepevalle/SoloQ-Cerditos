@@ -100,7 +100,7 @@ def create_app():
     @app.errorhandler(500)
     def internal_error(error):
         from flask import render_template
-        return render_template('404.html'), 500
+        return render_template('500.html'), 500
 
     @app.get('/healthz')
     def healthz():
