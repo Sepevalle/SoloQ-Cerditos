@@ -566,8 +566,14 @@
 <div id="main-content">
 
 
-<img id="left-banner" class="lateral-img left-img" src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/bannerlateral/1.jpg" alt="Lateral izquierda">
-<img id="right-banner" class="lateral-img right-img" src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/bannerlateral/1.jpg" alt="Lateral derecha">
+<aside class="lateral-panel left-img" aria-label="Panel lateral del roster">
+    <span class="lateral-panel-label">Roster · Lado azul</span>
+    <img id="left-banner" class="lateral-img left-img" src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/bannerlateral/1.jpg" alt="Lateral izquierda">
+</aside>
+<aside class="lateral-panel right-img" aria-label="Panel lateral del roster">
+    <span class="lateral-panel-label">Roster · Lado rojo</span>
+    <img id="right-banner" class="lateral-img right-img" src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/bannerlateral/1.jpg" alt="Lateral derecha">
+</aside>
 
 <audio id="backgroundAudio" loop>
     <source src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/backgroundMusic.mp3" type="audio/mpeg">
@@ -616,7 +622,7 @@
     </div>
 </nav> 
 
-<div class="container my-4 d-flex justify-content-center">
+<div class="container my-4 d-flex justify-content-center banner-frame">
     <img src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/refs/heads/main/banners/Banner5.png" alt="Banner" class="banner-img" id="banner-img">
 </div>
 
@@ -763,7 +769,7 @@
                     <td>{{ jugador.wins }}</td>
                     <td>{{ jugador.losses }}</td>
                     <td>{{ total_games }}</td>
-                    <td class="{% if win_rate >= 50 %}win-rate-alto{% else %}win-rate-bajo{% endif %}">
+                    <td class="{% if win_rate >= 50 %}win-rate-alto{% else %}win-rate-bajo{% endif %}" style="--win-rate: {{ '%.2f'|format(win_rate) }}%">
                         {{ '{:.2f}'.format(win_rate) }}%
                     </td>
                     <td class="hidden">{{ jugador.valor_clasificacion }}</td>
@@ -789,7 +795,7 @@
                              <span class="lp-change-neutral">0 LP</span>
                         {% endif %}
                     </td>
-                    <td> {# Columna para la Racha Actual #}
+                    <td class="streak-cell"> {# Columna para la Racha Actual #}
                         {% if jugador.get('current_win_streak', 0) > 0 %}
                             <span class="lp-change-positive">{{ jugador.get('current_win_streak', 0) }}V</span>
                         {% elif jugador.get('current_loss_streak', 0) > 0 %}
@@ -1015,6 +1021,11 @@
         // Función para actualizar la posición y la columna "Dif. Elo"
         const updateTableCalculations = (sortedBy, visibleRows) => {
             visibleRows.forEach((row, index) => {
+                row.classList.remove('rank-top-1', 'rank-top-2', 'rank-top-3');
+                if (index < 3) {
+                    row.classList.add(`rank-top-${index + 1}`);
+                }
+
                 // Actualizar número de posición
                 row.cells[0].textContent = index + 1;
 
