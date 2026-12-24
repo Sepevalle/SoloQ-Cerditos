@@ -686,19 +686,19 @@ body.dark-mode {
 }
 
 body:not(.dark-mode) {
-    --app-bg: #e8e4dc;
-    --surface-1: #f1eee7;
-    --surface-2: #e7e2d8;
-    --surface-3: #ddd6c8;
-    --border: rgba(111, 82, 38, .28);
-    --text: #25241f;
-    --text-muted: #706b60;
+    --app-bg: #e2e6e3;
+    --surface-1: #edf0ed;
+    --surface-2: #e5e9e6;
+    --surface-3: #d8ded9;
+    --border: rgba(91, 84, 64, .24);
+    --text: #202824;
+    --text-muted: #59655f;
     --accent: #087f76;
     --accent-strong: #06645e;
-    --gold: #8e6b2f;
-    --positive: #477a55;
-    --negative: #a34f4d;
-    --shadow: 0 10px 24px rgba(47, 39, 26, .08);
+    --gold: #8a6e3c;
+    --positive: #276c43;
+    --negative: #a63c45;
+    --shadow: 0 10px 24px rgba(31, 40, 34, .07);
     background:
         radial-gradient(ellipse at 50% -15%, rgba(184, 148, 82, .09), transparent 42rem),
         var(--app-bg) !important;
@@ -1020,6 +1020,16 @@ body.dark-mode .table {
     font-size: .84rem;
 }
 
+#jugadoresTable thead th:nth-child(3),
+#jugadoresTable tbody td:nth-child(3) {
+    min-width: 205px;
+}
+
+#jugadoresTable thead th:nth-child(4),
+#jugadoresTable tbody td:nth-child(4) {
+    min-width: 205px;
+}
+
 #jugadoresTable th {
     font-family: "Inter", "Segoe UI", sans-serif;
 }
@@ -1035,7 +1045,7 @@ body.dark-mode .table {
 }
 
 body:not(.dark-mode) #jugadoresTable thead th {
-    background: #ded7c9 !important;
+    background: #dce2de !important;
     color: #5d4c2d !important;
 }
 
@@ -1067,16 +1077,16 @@ body.dark-mode #jugadoresTable tbody > tr:hover > td {
 
 body:not(.dark-mode) #jugadoresTable tbody > tr > td {
     border-color: rgba(111, 82, 38, .13) !important;
-    background-color: #f1eee7 !important;
-    color: #25241f !important;
+    background-color: #edf0ed !important;
+    color: var(--text) !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr:nth-of-type(odd) > td {
-    background-color: #e9e4da !important;
+    background-color: #e5e9e6 !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr:hover > td {
-    background-color: #ded8ca !important;
+    background-color: #d8ded9 !important;
 }
 
 body.dark-mode #jugadoresTable tbody > tr > .sticky-position,
@@ -1096,17 +1106,17 @@ body.dark-mode #jugadoresTable tbody > tr:hover > .sticky-player {
 
 body:not(.dark-mode) #jugadoresTable tbody > tr > .sticky-position,
 body:not(.dark-mode) #jugadoresTable tbody > tr > .sticky-player {
-    background-color: #f1eee7 !important;
+    background-color: #edf0ed !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-position,
 body:not(.dark-mode) #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-player {
-    background-color: #e9e4da !important;
+    background-color: #e5e9e6 !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr:hover > .sticky-position,
 body:not(.dark-mode) #jugadoresTable tbody > tr:hover > .sticky-player {
-    background-color: #ded8ca !important;
+    background-color: #d8ded9 !important;
 }
 
 #jugadoresTable .sticky-position,
@@ -1537,19 +1547,56 @@ body:not(.dark-mode) #jugadoresTable tbody > tr > td.win-rate-bajo {
 }
 
 .index-page .lateral-panel {
-    padding: 0;
-    border: 0;
-    background: transparent;
+    overflow: hidden;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-1);
     clip-path: none;
 }
 
 .index-page .banner-frame {
-    padding: 0;
+    position: relative;
+    overflow: hidden;
+    margin-top: 74px !important;
+    padding: 6px 0 0;
     border: 0;
+    border-top: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
     background: transparent;
+    border-radius: 4px 4px 0 0;
     clip-path: none;
 }
 
 .index-page .banner-frame::after {
-    display: none;
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    display: block;
+    height: 30%;
+    background: linear-gradient(to bottom, transparent, var(--app-bg));
+    content: "";
+    pointer-events: none;
+}
+
+.index-page .banner-frame .banner-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    object-fit: contain;
+    object-position: top;
+}
+
+.index-page .lateral-panel .lateral-img {
+    width: 100%;
+    height: auto;
+    max-height: 38vh;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    object-position: top;
+}
+
+.index-page .player-table-scroll {
+    border-top: 1px solid color-mix(in srgb, var(--gold) 55%, var(--border));
 }
