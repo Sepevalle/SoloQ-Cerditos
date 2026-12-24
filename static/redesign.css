@@ -1653,3 +1653,305 @@ body:not(.dark-mode) .team-title.red {
 .index-page .banner-frame::after {
     display: none;
 }
+
+.stats-page .stats-update-button {
+    min-height: 40px;
+    padding: .55rem .9rem;
+    border: 1px solid #b89452 !important;
+    border-radius: 6px;
+    background: #b89452 !important;
+    color: #0b0d10 !important;
+    font-weight: 750;
+}
+
+.stats-page .stats-update-button:hover {
+    border-color: #c7a866 !important;
+    background: #c7a866 !important;
+    color: #0b0d10 !important;
+}
+
+body:not(.dark-mode).stats-page .stats-update-button {
+    border-color: #0f766e !important;
+    background: #0f766e !important;
+    color: #fff !important;
+}
+
+body:not(.dark-mode).stats-page .stats-update-button:hover {
+    border-color: #0b625b !important;
+    background: #0b625b !important;
+}
+
+.stats-page .season-filter-form .form-select,
+.stats-page .season-filter-form .stats-filter-button {
+    height: 36px;
+    min-height: 36px;
+}
+
+.stats-page .season-filter-form .form-select {
+    padding-top: .35rem;
+    padding-bottom: .35rem;
+    border-radius: 6px;
+}
+
+.stats-page .stats-filter-button {
+    border: 1px solid rgba(184, 148, 82, .4) !important;
+    border-radius: 6px;
+    background: var(--surface-2) !important;
+    color: var(--text) !important;
+    font-weight: 650;
+}
+
+.stats-page .stats-filter-button:hover {
+    border-color: var(--gold) !important;
+    background: var(--surface-3) !important;
+    color: var(--gold) !important;
+}
+
+.stats-page.dark-mode .season-filter-form .form-select {
+    border-color: var(--border) !important;
+    background: var(--surface-2) !important;
+    color: var(--text) !important;
+}
+
+body:not(.dark-mode).stats-page .season-filter-form .form-select {
+    border-color: #c9bfa9 !important;
+    background: #f7f5ef !important;
+    color: #25241f !important;
+}
+
+body:not(.dark-mode).stats-page .stats-filter-button {
+    border-color: #c9bfa9 !important;
+    background: #e8e2d5 !important;
+    color: #302b22 !important;
+}
+
+body:not(.dark-mode).stats-page .stats-filter-button:hover {
+    background: #ddd6c7 !important;
+    color: #302b22 !important;
+}
+
+.stats-page .stats-updated {
+    gap: .3rem;
+    padding: .3rem .55rem;
+    border: 1px solid var(--border) !important;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface-2) 76%, transparent) !important;
+    color: var(--text-muted) !important;
+    font-size: .76rem;
+    line-height: 1.25;
+}
+
+.stats-page.dark-mode .stats-updated.is-stale {
+    border-color: rgba(184, 148, 82, .35) !important;
+    background: rgba(184, 148, 82, .1) !important;
+    color: #d7c394 !important;
+}
+
+body:not(.dark-mode).stats-page .stats-updated {
+    border-color: #c9bfa9 !important;
+    background: rgba(227, 221, 208, .55) !important;
+    color: #6b6559 !important;
+}
+
+body:not(.dark-mode).stats-page .stats-updated.is-stale {
+    border-color: #c9bfa9 !important;
+    background: rgba(184, 148, 82, .12) !important;
+    color: #69552f !important;
+}
+
+.stats-page #statsTabs {
+    border-bottom: 1px solid var(--border);
+}
+
+.stats-page #statsTabs .nav-link {
+    padding: .65rem .9rem;
+    border: 0 !important;
+    border-bottom: 2px solid transparent !important;
+    border-radius: 0;
+    background: transparent !important;
+    color: var(--text-muted) !important;
+    font-weight: 650;
+}
+
+.stats-page #statsTabs .nav-link:hover {
+    color: var(--text) !important;
+}
+
+.stats-page #statsTabs .nav-link.active {
+    border-bottom-color: #b89452 !important;
+    background: transparent !important;
+    color: var(--gold) !important;
+}
+
+.stats-page .global-summary-row {
+    align-items: stretch;
+}
+
+.stats-page .global-summary-row > [class*="col-"] {
+    display: flex;
+}
+
+.stats-page .stats-summary-card,
+.stats-page .stats-record-card {
+    height: 100%;
+    overflow: hidden;
+    border: 1px solid var(--border) !important;
+    border-top: 2px solid var(--gold) !important;
+    border-radius: 6px !important;
+    background: var(--surface-1) !important;
+    box-shadow: none !important;
+    color: var(--text) !important;
+}
+
+.stats-page .win-rate-summary {
+    border-top-color: var(--accent) !important;
+}
+
+.stats-page .champions-summary {
+    border-top-color: var(--gold) !important;
+}
+
+.stats-page .multikill-summary {
+    border-top-color: var(--gold) !important;
+}
+
+.stats-page #global-stats > .row > .col-md-6:nth-child(even) .stats-record-card {
+    border-top-color: var(--accent) !important;
+}
+
+.stats-page .stats-summary-card .card-body,
+.stats-page .stats-record-card .card-body {
+    background: transparent !important;
+    color: var(--text) !important;
+}
+
+.stats-page .stats-summary-card .card-title,
+.stats-page .stats-record-card .card-title {
+    color: var(--text) !important;
+    font-size: .94rem;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.stats-page .stats-summary-card .card-title i,
+.stats-page .stats-record-card .card-title i {
+    color: var(--gold);
+}
+
+.stats-page .stats-main-value,
+.stats-page .stats-record-value {
+    margin: .7rem 0;
+    color: var(--gold);
+    font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
+    font-size: clamp(1.65rem, 2.5vw, 2.25rem) !important;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 800;
+    line-height: 1.05;
+}
+
+.stats-page .stats-main-value.text-success {
+    color: var(--positive) !important;
+}
+
+.stats-page .stats-main-value.text-danger {
+    color: var(--negative) !important;
+}
+
+.stats-page .stats-record-details {
+    display: block;
+    color: var(--text-muted) !important;
+    font-size: .78rem;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+}
+
+.stats-page .stats-record-details .imagen-jugador {
+    width: 22px;
+    height: 22px;
+    margin: 0 .15rem;
+}
+
+.stats-page .win-rate-meter {
+    display: flex;
+    height: 7px;
+    margin: .85rem 0 .35rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--surface-3);
+}
+
+.stats-page .win-rate-meter-wins {
+    background: var(--positive);
+}
+
+.stats-page .win-rate-meter-losses {
+    background: var(--negative);
+}
+
+.stats-page .win-rate-legend {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: .7rem;
+    color: var(--text-muted);
+    font-size: .72rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.stats-page .champion-list-compact .list-group-item {
+    min-width: 0;
+    gap: .35rem;
+    padding: .4rem .3rem;
+    border-color: var(--border) !important;
+    background: transparent !important;
+    color: var(--text) !important;
+}
+
+.stats-page .champion-list-compact .champion-entry {
+    flex: 1 1 auto;
+    gap: .3rem;
+}
+
+.stats-page .champion-list-compact .champion-entry .imagen-jugador {
+    width: 24px;
+    height: 24px;
+    margin-right: 0;
+    flex: 0 0 24px;
+}
+
+.stats-page .champion-list-compact .champion-name {
+    font-size: .78rem;
+    letter-spacing: -.025em;
+}
+
+.stats-page .champion-count-badge {
+    min-width: 2.35rem;
+    padding: .22rem .36rem;
+    border: 1px solid rgba(184, 148, 82, .3);
+    border-radius: 4px;
+    background: rgba(184, 148, 82, .12) !important;
+    color: var(--gold) !important;
+    font-size: .76rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+}
+
+body:not(.dark-mode).stats-page .champion-count-badge {
+    border-color: #c9bfa9;
+    background: #e3ddd0 !important;
+    color: #554528 !important;
+}
+
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .stats-page .champion-list-compact {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .stats-page .stats-updated {
+        max-width: 100%;
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+    }
+}

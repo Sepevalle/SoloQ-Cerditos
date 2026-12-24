@@ -178,7 +178,7 @@
     </style>
     <link rel="stylesheet" href="{{ url_for('static', filename='redesign.css') }}">
 </head>
-<body class="dark-mode">
+<body class="dark-mode stats-page">
 
 <audio id="backgroundAudio" loop>
     <source src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/backgroundMusic.mp3" type="audio/mpeg">
@@ -234,7 +234,7 @@
         <div class="d-flex justify-content-center align-items-center gap-3 flex-wrap">
             <form action="{{ url_for('stats.actualizar_estadisticas') }}" method="post" class="m-0">
                 {% if can_calculate %}
-                <button type="submit" class="btn btn-warning btn-lg">
+                <button type="submit" class="btn stats-update-button">
                     <i class="fas fa-sync-alt me-2"></i>Actualizar Estadísticas
                 </button>
                 {% else %}
@@ -266,7 +266,7 @@
 
 
     <div class="text-center mb-4">
-        <form action="{{ url_for('stats.estadisticas_globales') }}" method="get" class="row justify-content-center align-items-center g-2">
+        <form action="{{ url_for('stats.estadisticas_globales') }}" method="get" class="row justify-content-center align-items-center g-2 season-filter-form">
 
 
             <div class="col-md-3">
@@ -288,7 +288,7 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <button type="submit" class="btn btn-primary w-100">Filtrar</button>
+                <button type="submit" class="btn stats-filter-button w-100">Filtrar</button>
             </div>
 
         </form>
@@ -352,18 +352,26 @@
             <div class="row mb-4 global-summary-row">
                 <!-- Global Stats Summary -->
                 <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card">
+                    <div class="card stats-summary-card win-rate-summary">
                         <div class="card-body text-center">
                             <h5 class="card-title"><i class="fas fa-chart-pie"></i>Tasa de victorias global</h5>
-                            <p class="card-text fs-4 {% if global_stats.overall_win_rate >= 50 %}text-success{% else %}text-danger{% endif %}">
+                            <p class="card-text stats-main-value {% if global_stats.overall_win_rate >= 50 %}text-success{% else %}text-danger{% endif %}">
                                 {{ '%.2f' % global_stats.overall_win_rate }}%
                             </p>
+                            <div class="win-rate-meter" role="img" aria-label="Victorias {{ '%.2f' % global_stats.overall_win_rate }}%, derrotas {{ '%.2f' % (100 - global_stats.overall_win_rate) }}%">
+                                <span class="win-rate-meter-wins" style="width: {{ global_stats.overall_win_rate }}%;"></span>
+                                <span class="win-rate-meter-losses" style="width: {{ 100 - global_stats.overall_win_rate }}%;"></span>
+                            </div>
+                            <div class="win-rate-legend">
+                                <span>V {{ '%.2f' % global_stats.overall_win_rate }}%</span>
+                                <span>D {{ '%.2f' % (100 - global_stats.overall_win_rate) }}%</span>
+                            </div>
                             <small class="text-muted">({{ global_stats.total_games | thousands_separator }} partidas en total)</small>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card">
+                    <div class="card stats-summary-card champions-summary">
                         <div class="card-body">
                             <h5 class="card-title text-center"><i class="fas fa-chess-queen"></i>Campeones Más Jugados</h5>
                             <ul class="list-group list-group-flush champion-list-compact">
@@ -373,7 +381,7 @@
                                         <img src="https://ddragon.leagueoflegends.com/cdn/{{ ddragon_version }}/img/champion/{{ champion }}.png" alt="{{ champion }}" class="imagen-jugador">
                                         <span class="champion-name">{{ champion }}</span>
                                     </span>
-                                    <span class="badge bg-primary rounded-pill">{{ count | thousands_separator }}</span>
+                                    <span class="badge champion-count-badge">{{ count | thousands_separator }}</span>
                                 </li>
                                 {% endfor %}
                             </ul>
@@ -381,13 +389,13 @@
                     </div>
                 </div>
                  <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card">
+                    <div class="card stats-summary-card multikill-summary">
                         <div class="card-body text-center">
                             <h5 class="card-title"><i class="fas fa-bolt"></i>Mayor Multikill</h5>
-                            <p class="card-text fs-4">
+                            <p class="card-text stats-record-value">
                                 {% if global_stats.global_records.largest_multikill.value == 5 %}PENTAKILL{% elif global_stats.global_records.largest_multikill.value == 4 %}Quadra Kill{% elif global_stats.global_records.largest_multikill.value == 3 %}Triple Kill{% elif global_stats.global_records.largest_multikill.value == 2 %}Double Kill{% else %}Ninguno{% endif %}
                             </p>
-                            <small class="text-muted">
+                            <small class="text-muted stats-record-details">
                                 Jugador: {{ global_stats.global_records.largest_multikill.player }} ({{ global_stats.global_records.largest_multikill.riot_id }})<br>
                                 {% if global_stats.global_records.largest_multikill.champion_id and global_stats.global_records.largest_multikill.champion_id != 'N/A' %}
                                     <img src="https://ddragon.leagueoflegends.com/cdn/{{ ddragon_version }}/img/champion/{{ global_stats.global_records.largest_multikill.champion_id }}.png" alt="{{ global_stats.global_records.largest_multikill.champion_name or global_stats.global_records.largest_multikill.champion_id }}" class="imagen-jugador">
@@ -415,7 +423,7 @@
                 {% for key, record in records.items() %}
 
                 <div class="col-md-6 col-lg-4 mb-4">
-                    <div class="card h-100">
+                    <div class="card h-100 stats-record-card">
                         <div class="card-body text-center">
                             <h5 class="card-title">
                                 {% if key == 'longest_game' %}<i class="fas fa-clock"></i>Partida Más Larga
@@ -450,7 +458,7 @@
                                 {% elif key == 'longest_loss_streak' %}<i class="fas fa-arrow-trend-down"></i>Mayor Racha de Derrotas
                                 {% endif %}
                             </h5>
-                            <p class="card-text fs-4">
+                            <p class="card-text stats-record-value">
                                 {% if record.value is none or record.value == 0 or record.player == 'N/A' %}N/A
                                 {% elif key in ['longest_game', 'most_time_spent_dead', 'most_time_ccing_others'] %}
                                     {{ (record.value / 60) | int }}m {{ (record.value % 60) | int }}s
@@ -466,7 +474,7 @@
                                 {% endif %}
                             </p>
                             {% if record.value is none or record.value == 0 or record.player == 'N/A' %}
-                            <small class="text-muted">
+                            <small class="text-muted stats-record-details">
                                 <em>Sin registro en esta temporada</em>
                             </small>
                             {% else %}
