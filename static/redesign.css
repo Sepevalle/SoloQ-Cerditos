@@ -802,8 +802,25 @@ body:not(.dark-mode) .navbar.fixed-top {
 }
 
 .navbar #toggle-mode {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     height: 36px;
     min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid rgba(184, 148, 82, .45);
+    border-radius: 6px;
+    background: transparent;
+    box-sizing: border-box;
+    color: var(--text);
+    font-size: .82rem;
+    font-weight: 650;
+}
+
+.navbar #toggle-mode:hover {
+    border-color: rgba(184, 148, 82, .7);
+    background: color-mix(in srgb, var(--gold) 10%, transparent);
+    color: var(--gold);
 }
 
 .navbar .audio-control-group {
