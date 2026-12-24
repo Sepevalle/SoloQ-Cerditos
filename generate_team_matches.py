@@ -7,6 +7,7 @@ Minimiza lecturas de archivos al precomputar las estadísticas del equipo.
 import json
 import os
 import sys
+import time
 from collections import defaultdict
 
 # Añadir el directorio raíz al path para importar módulos
@@ -92,7 +93,7 @@ def generate_team_matches_json():
         "team_name": config.get("name", "Equipo Principal"),
         "players": complete_roster,
         "total_team_matches": len(team_matches),
-        "last_updated": config.get("last_updated", 0),
+        "last_updated": time.time(),
         "team_matches": team_matches
     }
 

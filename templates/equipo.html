@@ -420,6 +420,25 @@
                     <span class="team-muted">Rendimiento calculado con partidas de Flexible en las que juegan juntos 5 integrantes del equipo.</span>
                 </div>
                 <h1 class="team-title">{{ config.name }}</h1>
+                <div class="team-refresh-controls mt-3">
+                    <form action="{{ url_for('team.actualizar') }}" method="post" class="m-0">
+                        <button type="submit" class="btn btn-sm team-refresh-button" {% if dashboard.refreshing or not dashboard.can_refresh or dashboard.missing_roster %}disabled{% endif %}>
+                            {% if dashboard.refreshing %}
+                                <i class="fas fa-spinner fa-spin me-1"></i>Actualizando...
+                            {% elif dashboard.missing_roster %}
+                                <i class="fas fa-users me-1"></i>Faltan titulares
+                            {% elif dashboard.can_refresh %}
+                                <i class="fas fa-sync-alt me-1"></i>Actualizar datos
+                            {% else %}
+                                <i class="fas fa-clock me-1"></i>Actualizar en {{ dashboard.time_remaining }}
+                            {% endif %}
+                        </button>
+                    </form>
+                    <span class="team-data-updated stats-updated {% if dashboard.is_stale %}is-stale{% endif %}">
+                        <i class="fas fa-clock me-1"></i>Datos calculados: {{ dashboard.last_updated_text }}
+                        {% if dashboard.is_stale %}<strong>· Puede estar desactualizada</strong>{% endif %}
+                    </span>
+                </div>
 
                 <div class="roster-wrapper mt-4">
                     {% set starters = config.starters if config.starters is defined else config.players %}
@@ -486,7 +505,12 @@
             </div>
         {% endif %}
 
-        {% if not dashboard.missing_roster and summary.total_matches == 0 %}
+        {% if not dashboard.missing_roster and not dashboard.has_snapshot %}
+            <div class="alert alert-info mb-0" role="status">
+                <strong>No hay datos calculados del equipo.</strong>
+                <span>Solicita una actualización para generar el primer resumen del equipo.</span>
+            </div>
+        {% elif not dashboard.missing_roster and summary.total_matches == 0 %}
             <div class="alert alert-info mb-0" role="status">
                 <strong>Todavía no hay partidas del equipo.</strong>
                 <span>Las métricas aparecerán cuando se registren partidas de Flexible con 5 integrantes de la plantilla.</span>

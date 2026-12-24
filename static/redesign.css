@@ -1944,3 +1944,54 @@ body:not(.dark-mode).stats-page .champion-count-badge {
         text-align: center;
     }
 }
+
+.team-refresh-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .55rem;
+}
+
+.team-refresh-button {
+    height: 36px;
+    min-height: 36px;
+    padding: 0 .75rem;
+    border: 1px solid #b89452 !important;
+    border-radius: 6px;
+    background: #b89452 !important;
+    color: #0b0d10 !important;
+    font-weight: 700;
+}
+
+.team-refresh-button:hover:not(:disabled) {
+    border-color: #c7a866 !important;
+    background: #c7a866 !important;
+    color: #0b0d10 !important;
+}
+
+.team-refresh-button:disabled {
+    border-color: var(--border) !important;
+    background: var(--surface-2) !important;
+    color: var(--text-muted) !important;
+    opacity: 1;
+}
+
+body:not(.dark-mode) .team-refresh-button:not(:disabled) {
+    border-color: #0f766e !important;
+    background: #0f766e !important;
+    color: #fff !important;
+}
+
+body:not(.dark-mode) .team-refresh-button:hover:not(:disabled) {
+    border-color: #0b625b !important;
+    background: #0b625b !important;
+}
+
+.team-data-updated {
+    max-width: 100%;
+    flex-wrap: wrap;
+    padding: .3rem .55rem;
+    border-radius: 999px;
+    font-size: .76rem;
+    line-height: 1.25;
+}

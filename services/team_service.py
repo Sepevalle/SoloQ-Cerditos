@@ -4,10 +4,16 @@ Servicio para seguimiento del rendimiento colectivo de un equipo.
 
 import json
 import os
+import threading
 import time
 from collections import Counter, defaultdict
 
-from config.settings import GITHUB_REPO, GITHUB_TOKEN, QUEUE_NAMES
+from config.settings import (
+    GITHUB_REPO,
+    GITHUB_TOKEN,
+    QUEUE_NAMES,
+)
+from services.cache_service import page_data_cache
 from services.github_service import read_file_from_github, write_binary_file_to_github, write_file_to_github
 from services.match_service import get_player_match_history
 from services.player_service import get_all_puuids
@@ -19,6 +25,8 @@ TEAM_LOGO_UPLOAD_DIR = os.path.join("static", "uploads")
 TEAM_LOGO_FILENAME = "team_logo.png"
 TEAM_LOGO_STATIC_PATH = "uploads/team_logo.png"
 TEAM_LOGO_GITHUB_PATH = f"static/{TEAM_LOGO_STATIC_PATH}"
+TEAM_DASHBOARD_CACHE_KEY = "team_dashboard:render_data"
+_team_refresh_lock = threading.Lock()
 ROLE_ORDER = {
     "TOP": 0,
     "JUNGLE": 1,
@@ -100,8 +108,33 @@ def save_team_logo(uploaded_file):
     return True, "Logo del equipo actualizado."
 
 
-def build_team_dashboard():
-    """Construye el dataset de la pestana de equipo."""
+class TeamRefreshInProgress(RuntimeError):
+    """Se lanza si ya hay una actualización de datos del equipo en curso."""
+
+
+def build_team_dashboard(force_refresh=False):
+    """Devuelve el dashboard cacheado y recalcula sus partidas solo bajo demanda."""
+    if force_refresh:
+        if not _team_refresh_lock.acquire(blocking=False):
+            raise TeamRefreshInProgress("Ya hay una actualización del equipo en curso.")
+        try:
+            return _build_team_dashboard_data(force_refresh=True)
+        finally:
+            _team_refresh_lock.release()
+
+    cached_dashboard = page_data_cache.get(TEAM_DASHBOARD_CACHE_KEY)
+    if cached_dashboard is not None:
+        return cached_dashboard
+
+    return _build_team_dashboard_data(force_refresh=False)
+
+
+def is_team_refreshing():
+    return _team_refresh_lock.locked()
+
+
+def _build_team_dashboard_data(force_refresh):
+    """Construye los datos de presentación desde la caché persistida o al actualizar."""
     config = get_team_config()
     players = config.get("players", [])
     valid_starter_puuids = {
@@ -112,7 +145,7 @@ def build_team_dashboard():
     complete_roster = [p for p in players if p.get("puuid")]
 
     if len(valid_starter_puuids) < 5:
-        return {
+        dashboard = {
             "config": config,
             "summary": _empty_summary(),
             "aggregate_summary": _empty_summary(),
@@ -122,20 +155,26 @@ def build_team_dashboard():
             "champion_compositions": [],
             "valid_roster_count": len(valid_starter_puuids),
             "missing_roster": True,
+            "has_snapshot": False,
+            "last_updated": None,
         }
+        page_data_cache.set(TEAM_DASHBOARD_CACHE_KEY, dashboard)
+        return dashboard
 
-    # Intentar leer del caché
-    cached_data = _load_team_matches_cache(config, complete_roster)
+    cached_data = None if force_refresh else _load_team_matches_cache(config, complete_roster)
     if cached_data:
         team_matches = _normalize_team_matches(cached_data.get("team_matches", []))
         print(f"[team_service] Usando caché de {len(team_matches)} partidas del equipo")
-    else:
-        # Calcular desde cero
+    elif force_refresh:
         print("[team_service] Calculando partidas del equipo desde historiales...")
         team_matches = _compute_team_matches(complete_roster)
-        _save_team_matches_cache(config, complete_roster, team_matches)
+        if not _save_team_matches_cache(config, complete_roster, team_matches):
+            raise RuntimeError("No se pudo guardar la caché actualizada de partidas del equipo.")
+        cached_data = {"last_updated": time.time()}
+    else:
+        team_matches = []
 
-    return {
+    dashboard = {
         "config": config,
         "summary": _build_summary(team_matches),
         "aggregate_summary": _empty_summary(),
@@ -150,7 +189,11 @@ def build_team_dashboard():
         "insights": _build_team_insights(team_matches),
         "valid_roster_count": len(valid_starter_puuids),
         "missing_roster": False,
+        "has_snapshot": cached_data is not None,
+        "last_updated": cached_data.get("last_updated") if cached_data else None,
     }
+    page_data_cache.set(TEAM_DASHBOARD_CACHE_KEY, dashboard)
+    return dashboard
 
 
 def _normalize_team_config(config):
@@ -224,6 +267,7 @@ def _update_team_config(updates):
     with open(TEAM_CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(config, f, indent=2, ensure_ascii=False)
         f.write("\n")
+    page_data_cache.invalidate(TEAM_DASHBOARD_CACHE_KEY)
 
 
 def _read_team_config_data():
@@ -940,9 +984,6 @@ def _load_team_matches_cache(config, roster):
     def _validate_cache(cached):
         if not isinstance(cached, dict):
             return False
-        if cached.get("total_team_matches", 0) == 0 and not cached.get("team_matches"):
-            print("[team_service] Cache vacio ignorado para forzar recalculo")
-            return False
         cached_team_name = cached.get("team_name")
         cached_players = cached.get("players", [])
         if (cached_team_name != current_team_name or
@@ -957,22 +998,15 @@ def _load_team_matches_cache(config, roster):
                 cached = json.load(f)
 
             if _validate_cache(cached):
-                last_updated = cached.get("last_updated", 0)
-                if time.time() - last_updated <= 24 * 3600:
-                    return cached
-                print("[team_service] Caché local expirado")
+                return cached
             else:
                 print("[team_service] Caché local desactualizado")
         except Exception as e:
             print(f"[team_service] Error leyendo caché local: {e}")
 
     # Intentar recuperar el caché desde GitHub si no hay local válido
-    remote_cached, _ = read_file_from_github(TEAM_MATCHES_CACHE_PATH, use_raw=False)
+    remote_cached, _ = read_file_from_github(TEAM_MATCHES_CACHE_PATH, use_raw=True)
     if remote_cached and _validate_cache(remote_cached):
-        last_updated = remote_cached.get("last_updated", 0)
-        if last_updated and time.time() - last_updated > 24 * 3600:
-            print("[team_service] Cache de GitHub expirado")
-            return None
         try:
             with open(TEAM_MATCHES_CACHE_PATH, "w", encoding="utf-8") as f:
                 json.dump(remote_cached, f, indent=2, ensure_ascii=False)
@@ -995,19 +1029,32 @@ def _save_team_matches_cache(config, roster, team_matches):
         "team_matches": team_matches
     }
 
+    local_saved = False
     try:
         with open(TEAM_MATCHES_CACHE_PATH, "w", encoding="utf-8") as f:
             json.dump(cache_data, f, indent=2, ensure_ascii=False)
             f.write("\n")
+        local_saved = True
         print(f"[team_service] Caché local guardado con {len(team_matches)} partidas")
-    except Exception as e:
+    except OSError as e:
         print(f"[team_service] Error guardando caché local: {e}")
 
     # Persistir el archivo en GitHub cuando sea posible
-    if write_file_to_github(TEAM_MATCHES_CACHE_PATH, cache_data, message="Actualización automática de team_matches.json"):
-        print("[team_service] team_matches.json persistido en GitHub")
-    else:
-        print("[team_service] No se pudo persistir team_matches.json en GitHub")
+    if _prefer_github_storage():
+        remote_saved = write_file_to_github(
+            TEAM_MATCHES_CACHE_PATH,
+            cache_data,
+            message="Actualización automática de team_matches.json",
+        )
+        if remote_saved:
+            print("[team_service] team_matches.json persistido en GitHub")
+        else:
+            print("[team_service] No se pudo persistir team_matches.json en GitHub")
+        return remote_saved
+
+    if local_saved:
+        print("[team_service] Caché del equipo guardado localmente")
+    return local_saved
 
 
 def _build_aggregate_summary(roster):
