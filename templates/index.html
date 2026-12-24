@@ -565,13 +565,10 @@
 
 <div id="main-content">
 
-
 <aside class="lateral-panel left-img" aria-label="Panel lateral del roster">
-    <span class="lateral-panel-label">Roster · Lado azul</span>
     <img id="left-banner" class="lateral-img left-img" src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/bannerlateral/1.jpg" alt="Lateral izquierda">
 </aside>
 <aside class="lateral-panel right-img" aria-label="Panel lateral del roster">
-    <span class="lateral-panel-label">Roster · Lado rojo</span>
     <img id="right-banner" class="lateral-img right-img" src="https://raw.githubusercontent.com/Sepevalle/SoloQ-Cerditos/main/bannerlateral/1.jpg" alt="Lateral derecha">
 </aside>
 
@@ -769,7 +766,7 @@
                     <td>{{ jugador.wins }}</td>
                     <td>{{ jugador.losses }}</td>
                     <td>{{ total_games }}</td>
-                    <td class="{% if win_rate >= 50 %}win-rate-alto{% else %}win-rate-bajo{% endif %}" style="--win-rate: {{ '%.2f'|format(win_rate) }}%">
+                    <td class="{% if win_rate >= 50 %}win-rate-alto{% else %}win-rate-bajo{% endif %}">
                         {{ '{:.2f}'.format(win_rate) }}%
                     </td>
                     <td class="hidden">{{ jugador.valor_clasificacion }}</td>

@@ -748,14 +748,6 @@ body:not(.dark-mode) .navbar.fixed-top {
     text-transform: uppercase;
 }
 
-.navbar .navbar-brand::after {
-    margin-left: .55rem;
-    color: var(--gold);
-    content: "/ LADDER";
-    font-size: .74rem;
-    letter-spacing: .13em;
-}
-
 .navbar .navbar-brand img {
     border: 1px solid var(--gold);
     border-radius: 3px;
@@ -1048,22 +1040,9 @@ body:not(.dark-mode) #jugadoresTable tbody > tr:hover > td {
 
 #jugadoresTable .win-rate-alto,
 #jugadoresTable .win-rate-bajo {
-    position: relative;
-    padding-bottom: 10px;
     font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
     font-size: 1rem;
     font-weight: 700;
-}
-
-#jugadoresTable .win-rate-alto::after,
-#jugadoresTable .win-rate-bajo::after {
-    position: absolute;
-    right: 20%;
-    bottom: 5px;
-    left: 20%;
-    height: 2px;
-    background: linear-gradient(90deg, currentColor var(--win-rate), rgba(160, 154, 142, .22) var(--win-rate));
-    content: "";
 }
 
 #jugadoresTable .streak-cell .lp-change-positive,
@@ -1337,18 +1316,6 @@ body:not(.dark-mode) #jugadoresTable tbody > tr:hover > td {
         transform: none;
         border: 0;
         object-fit: contain;
-    }
-
-    .lateral-panel-label {
-        padding: 2px 4px;
-        border-bottom: 1px solid var(--border);
-        color: var(--gold);
-        font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
-        font-size: .68rem;
-        font-weight: 700;
-        letter-spacing: .13em;
-        text-align: center;
-        text-transform: uppercase;
     }
 
     #main-content {
