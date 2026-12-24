@@ -1079,6 +1079,36 @@ body:not(.dark-mode) #jugadoresTable tbody > tr:hover > td {
     background-color: #ded8ca !important;
 }
 
+body.dark-mode #jugadoresTable tbody > tr > .sticky-position,
+body.dark-mode #jugadoresTable tbody > tr > .sticky-player {
+    background-color: #12161c !important;
+}
+
+body.dark-mode #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-position,
+body.dark-mode #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-player {
+    background-color: #151a20 !important;
+}
+
+body.dark-mode #jugadoresTable tbody > tr:hover > .sticky-position,
+body.dark-mode #jugadoresTable tbody > tr:hover > .sticky-player {
+    background-color: #1b2229 !important;
+}
+
+body:not(.dark-mode) #jugadoresTable tbody > tr > .sticky-position,
+body:not(.dark-mode) #jugadoresTable tbody > tr > .sticky-player {
+    background-color: #f1eee7 !important;
+}
+
+body:not(.dark-mode) #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-position,
+body:not(.dark-mode) #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-player {
+    background-color: #e9e4da !important;
+}
+
+body:not(.dark-mode) #jugadoresTable tbody > tr:hover > .sticky-position,
+body:not(.dark-mode) #jugadoresTable tbody > tr:hover > .sticky-player {
+    background-color: #ded8ca !important;
+}
+
 #jugadoresTable .sticky-position,
 #jugadoresTable .sticky-player {
     z-index: 2;
@@ -1126,6 +1156,10 @@ body:not(.dark-mode) #jugadoresTable tbody > tr:hover > td {
     font-size: 1rem;
     font-weight: 600;
     letter-spacing: .025em;
+}
+
+#jugadoresTable tbody td:nth-child(4) {
+    font-weight: 700;
 }
 
 #jugadoresTable .win-rate-alto,
