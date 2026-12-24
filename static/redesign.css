@@ -1025,7 +1025,8 @@ body.dark-mode .table {
 }
 
 #jugadoresTable thead th {
-    height: 40px;
+    height: 38px;
+    padding: .45rem .55rem !important;
     border-bottom: 1px solid var(--gold) !important;
     background: #1a2027 !important;
     color: #c7b58e !important;
@@ -1046,7 +1047,8 @@ body.dark-mode #jugadoresTable thead th {
 }
 
 #jugadoresTable tbody td {
-    height: 52px;
+    height: 48px;
+    padding: .35rem .5rem;
     border-color: rgba(184, 148, 82, .12);
     font-variant-numeric: tabular-nums lining-nums;
 }
@@ -1058,25 +1060,25 @@ body.dark-mode #jugadoresTable tbody > tr > td {
 }
 
 body.dark-mode #jugadoresTable tbody > tr:nth-of-type(odd) > td {
-    background-color: #151a20 !important;
+    background-color: #181e25 !important;
 }
 
 body.dark-mode #jugadoresTable tbody > tr:hover > td {
-    background-color: #1b2229 !important;
+    background-color: #202831 !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr > td {
     border-color: rgba(111, 82, 38, .13) !important;
-    background-color: #f1eee7 !important;
+    background-color: #F6F4EE !important;
     color: #25241f !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr:nth-of-type(odd) > td {
-    background-color: #e9e4da !important;
+    background-color: #E8E2D5 !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr:hover > td {
-    background-color: #ded8ca !important;
+    background-color: #DDD6C7 !important;
 }
 
 body.dark-mode #jugadoresTable tbody > tr > .sticky-position,
@@ -1086,27 +1088,27 @@ body.dark-mode #jugadoresTable tbody > tr > .sticky-player {
 
 body.dark-mode #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-position,
 body.dark-mode #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-player {
-    background-color: #151a20 !important;
+    background-color: #181e25 !important;
 }
 
 body.dark-mode #jugadoresTable tbody > tr:hover > .sticky-position,
 body.dark-mode #jugadoresTable tbody > tr:hover > .sticky-player {
-    background-color: #1b2229 !important;
+    background-color: #202831 !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr > .sticky-position,
 body:not(.dark-mode) #jugadoresTable tbody > tr > .sticky-player {
-    background-color: #f1eee7 !important;
+    background-color: #F6F4EE !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-position,
 body:not(.dark-mode) #jugadoresTable tbody > tr:nth-of-type(odd) > .sticky-player {
-    background-color: #e9e4da !important;
+    background-color: #E8E2D5 !important;
 }
 
 body:not(.dark-mode) #jugadoresTable tbody > tr:hover > .sticky-position,
 body:not(.dark-mode) #jugadoresTable tbody > tr:hover > .sticky-player {
-    background-color: #ded8ca !important;
+    background-color: #DDD6C7 !important;
 }
 
 #jugadoresTable .sticky-position,
@@ -1128,15 +1130,15 @@ body:not(.dark-mode) #jugadoresTable tbody > tr:hover > .sticky-player {
 }
 
 #jugadoresTable tbody tr.rank-top-1 > td:first-child {
-    box-shadow: inset 3px 0 #b89452;
+    border-left: 3px solid #9E7B3A;
 }
 
 #jugadoresTable tbody tr.rank-top-2 > td:first-child {
-    box-shadow: inset 3px 0 #8e969a;
+    border-left: 3px solid #9E7B3A;
 }
 
 #jugadoresTable tbody tr.rank-top-3 > td:first-child {
-    box-shadow: inset 3px 0 #956d4b;
+    border-left: 3px solid #9E7B3A;
 }
 
 .player-avatar {
@@ -1179,6 +1181,18 @@ body:not(.dark-mode) #jugadoresTable tbody > tr:hover > .sticky-player {
     font-family: "Barlow Condensed", "Arial Narrow", sans-serif;
     font-size: .9rem;
     font-variant-numeric: tabular-nums;
+}
+
+#jugadoresTable .streak-cell .lp-change-positive {
+    border-color: #86EFAC;
+    background: #DCFCE7;
+    color: #15803D !important;
+}
+
+#jugadoresTable .streak-cell .lp-change-negative {
+    border-color: #FCA5A5;
+    background: #FEE2E2;
+    color: #B91C1C !important;
 }
 
 #jugadoresTable .sort-asc::after,
