@@ -307,7 +307,6 @@ body.dark-mode .table tbody td {
 }
 
 .player-table-scroll {
-    max-height: min(72vh, 900px);
     scrollbar-color: var(--surface-3) var(--surface-1);
 }
 
@@ -319,12 +318,6 @@ body.dark-mode .player-table-scroll {
 
 .player-table-scroll .table {
     min-width: 1150px;
-}
-
-.player-table-scroll th {
-    position: sticky;
-    top: 0;
-    z-index: 3;
 }
 
 .sticky-position,
