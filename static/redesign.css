@@ -1490,3 +1490,32 @@ body:not(.dark-mode) #jugadoresTable tbody > tr > td.win-rate-bajo {
         font-size: .72rem;
     }
 }
+
+.index-page img {
+    border: 0 !important;
+    box-shadow: none !important;
+}
+
+.index-page .player-avatar {
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+}
+
+.index-page .lateral-panel {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    clip-path: none;
+}
+
+.index-page .banner-frame {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    clip-path: none;
+}
+
+.index-page .banner-frame::after {
+    display: none;
+}
