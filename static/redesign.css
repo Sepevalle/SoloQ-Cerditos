@@ -1410,6 +1410,12 @@ body:not(.dark-mode) #jugadoresTable tbody > tr > td.win-rate-bajo {
     color: var(--text);
 }
 
+.match-summary-card > .card-header.bg-primary {
+    border-bottom: 1px solid rgba(184, 148, 82, .38) !important;
+    background: linear-gradient(110deg, #171b20, #252b31) !important;
+    color: #e8eef5 !important;
+}
+
 .player-row.is-main-player {
     border-color: var(--gold);
     background: rgba(184, 148, 82, .1);
@@ -1429,6 +1435,14 @@ body:not(.dark-mode) #jugadoresTable tbody > tr > td.win-rate-bajo {
 
 .team-title.red {
     color: #d59891;
+}
+
+body:not(.dark-mode) .team-title.blue {
+    color: #087f82;
+}
+
+body:not(.dark-mode) .team-title.red {
+    color: #a8524f;
 }
 
 .item-empty {
