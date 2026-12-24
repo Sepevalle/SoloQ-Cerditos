@@ -308,6 +308,38 @@ body.dark-mode .table tbody td {
     color: var(--text);
 }
 
+body:not(.dark-mode) .match-history-table > tbody > tr.match-row-win > * {
+    --bs-table-bg-type: rgba(22, 132, 91, .09);
+}
+
+body:not(.dark-mode) .match-history-table > tbody > tr.match-row-loss > * {
+    --bs-table-bg-type: rgba(196, 61, 75, .09);
+}
+
+body.dark-mode .match-history-table > tbody > tr.match-row-win > * {
+    --bs-table-bg-type: rgba(113, 213, 162, .12);
+}
+
+body.dark-mode .match-history-table > tbody > tr.match-row-loss > * {
+    --bs-table-bg-type: rgba(255, 130, 144, .12);
+}
+
+body:not(.dark-mode) .match-history-table > tbody > tr.match-row-win:hover > * {
+    --bs-table-bg-state: rgba(22, 132, 91, .14);
+}
+
+body:not(.dark-mode) .match-history-table > tbody > tr.match-row-loss:hover > * {
+    --bs-table-bg-state: rgba(196, 61, 75, .14);
+}
+
+body.dark-mode .match-history-table > tbody > tr.match-row-win:hover > * {
+    --bs-table-bg-state: rgba(113, 213, 162, .17);
+}
+
+body.dark-mode .match-history-table > tbody > tr.match-row-loss:hover > * {
+    --bs-table-bg-state: rgba(255, 130, 144, .17);
+}
+
 .player-table-scroll {
     scrollbar-color: var(--surface-3) var(--surface-1);
 }
